@@ -91,12 +91,12 @@ async function fillPage() {
     if (teachers) {
       const list = await api("/api/teachers");
       const limit = Number(teachers.dataset.limit) || list.length;
-      teachers.innerHTML = list.slice(0, limit).map(teacherCard).join("");
+      teachers.innerHTML = list.slice(0, limit).map(teacherCard).join("") || '<p class="muted">No teachers added yet.</p>';
     }
     if (activities) {
       const list = await api("/api/activities");
       const limit = Number(activities.dataset.limit) || list.length;
-      activities.innerHTML = list.slice(0, limit).map(activityCard).join("");
+      activities.innerHTML = list.slice(0, limit).map(activityCard).join("") || '<p class="muted">No activities added yet.</p>';
     }
     if (notices) {
       const limit = notices.dataset.limit || 100;
