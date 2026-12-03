@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Football (illustration, not a photograph)">
+  <title>Football — illustration</title>
+  <rect width="800" height="500" fill="#dfe7f2"/>
+  <rect y="380" width="800" height="120" fill="#8aa067"/>
+  <g stroke="#fff" stroke-width="4" fill="none"><path d="M0 420 H800"/><circle cx="400" cy="440" r="50"/></g>
+  <rect x="620" y="250" width="150" height="130" fill="none" stroke="#fff" stroke-width="6"/>
+  <circle cx="330" cy="360" r="22" fill="#fff" stroke="#222" stroke-width="3"/><path d="M322 352 l8 -6 l8 6 l-3 9 h-10z" fill="#222"/>
+  <circle cx="250" cy="230" r="18" fill="#8e1f2f"/><path d="M250 248 l0 60 l-30 45 M250 308 l40 30 M250 265 l-35 15 M250 265 l35 -10" stroke="#8e1f2f" stroke-width="10" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,232 @@
+-- 003_students_results_portals.sql
+-- Student records, per-session enrollments, subjects, exams, subject-wise results,
+-- teacher & student login accounts, and alumni.
+
+-- ---------------------------------------------------------------
+-- students: identity & family details (one row per person)
+-- ---------------------------------------------------------------
+CREATE TABLE students (
+    id              SERIAL PRIMARY KEY,
+    student_code    VARCHAR(20)  NOT NULL UNIQUE,          -- login ID, e.g. S202607A05
+    full_name       VARCHAR(120) NOT NULL,
+    gender          VARCHAR(10)  NOT NULL DEFAULT '' CHECK (gender IN ('', 'male', 'female', 'other')),
+    date_of_birth   DATE,
+    father_name     VARCHAR(120) NOT NULL DEFAULT '',
+    mother_name     VARCHAR(120) NOT NULL DEFAULT '',
+    guardian_phone  VARCHAR(20)  NOT NULL DEFAULT '',
+    address         VARCHAR(300) NOT NULL DEFAULT '',
+    blood_group     VARCHAR(3)   NOT NULL DEFAULT ''
+                    CHECK (blood_group IN ('', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-')),
+    photo_url       VARCHAR(300) NOT NULL DEFAULT '',
+    comments        TEXT         NOT NULL DEFAULT '',      -- teacher remarks
+    password_hash   TEXT         NOT NULL DEFAULT '',      -- bcrypt; empty = cannot log in
+    is_active       BOOLEAN      NOT NULL DEFAULT TRUE,
+    is_demo         BOOLEAN      NOT NULL DEFAULT FALSE,
+    last_login_at   TIMESTAMPTZ,
+    created_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+CREATE INDEX idx_students_name_lower ON students(LOWER(full_name));
+
+-- ---------------------------------------------------------------
+-- enrollments: which class/section/roll a student had in each session.
+-- Keeps history, so previous results stay attached to the class they were earned in.
+-- ---------------------------------------------------------------
+CREATE TABLE enrollments (
+    id            SERIAL PRIMARY KEY,
+    student_id    INTEGER  NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+    session_year  SMALLINT NOT NULL CHECK (session_year BETWEEN 2000 AND 2100),
+    class_level   SMALLINT NOT NULL CHECK (class_level BETWEEN 1 AND 12),
+    section       CHAR(1)  NOT NULL CHECK (section IN ('A', 'B', 'C', 'D')),
+    roll          SMALLINT NOT NULL CHECK (roll BETWEEN 1 AND 300),
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (student_id, session_year),
+    UNIQUE (session_year, class_level, section, roll)
+);
+CREATE INDEX idx_enrollments_class ON enrollments(session_year, class_level, section);
+
+-- ---------------------------------------------------------------
+-- subjects and which classes study them
+-- ---------------------------------------------------------------
+CREATE TABLE subjects (
+    id    SERIAL PRIMARY KEY,
+    code  VARCHAR(10) NOT NULL UNIQUE,
+    name  VARCHAR(80) NOT NULL UNIQUE
+);
+
+CREATE TABLE class_subjects (
+    class_level    SMALLINT NOT NULL CHECK (class_level BETWEEN 1 AND 12),
+    subject_id     INTEGER  NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+    full_marks     SMALLINT NOT NULL DEFAULT 100 CHECK (full_marks BETWEEN 10 AND 200),
+    display_order  SMALLINT NOT NULL DEFAULT 100,
+    PRIMARY KEY (class_level, subject_id)
+);
+
+-- ---------------------------------------------------------------
+-- exams (one per term per session)
+-- ---------------------------------------------------------------
+CREATE TABLE exams (
+    id            SERIAL PRIMARY KEY,
+    session_year  SMALLINT    NOT NULL CHECK (session_year BETWEEN 2000 AND 2100),
+    term          VARCHAR(20) NOT NULL CHECK (term IN ('first_term', 'half_yearly', 'second_term', 'annual', 'test', 'pre_test')),
+    name          VARCHAR(120) NOT NULL,
+    exam_date     DATE,
+    is_published  BOOLEAN     NOT NULL DEFAULT FALSE,   -- students see only published results
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (session_year, term)
+);
+
+-- ---------------------------------------------------------------
+-- teacher login accounts (linked 1:1 to a teacher profile)
+-- ---------------------------------------------------------------
+CREATE TABLE teacher_accounts (
+    id             SERIAL PRIMARY KEY,
+    teacher_id     INTEGER     NOT NULL UNIQUE REFERENCES teachers(id) ON DELETE CASCADE,
+    username       VARCHAR(50) NOT NULL UNIQUE,
+    password_hash  TEXT        NOT NULL DEFAULT '',
+    is_active      BOOLEAN     NOT NULL DEFAULT TRUE,
+    last_login_at  TIMESTAMPTZ,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ---------------------------------------------------------------
+-- results: one row per student enrollment × exam × subject.
+-- Grade and grade point follow the Bangladesh secondary grading scale and are
+-- GENERATED by PostgreSQL, so they can never disagree with the marks.
+-- ---------------------------------------------------------------
+CREATE TABLE results (
+    id             SERIAL PRIMARY KEY,
+    enrollment_id  INTEGER      NOT NULL REFERENCES enrollments(id) ON DELETE CASCADE,
+    exam_id        INTEGER      NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+    subject_id     INTEGER      NOT NULL REFERENCES subjects(id) ON DELETE RESTRICT,
+    marks          NUMERIC(5,2) NOT NULL CHECK (marks >= 0),
+    full_marks     SMALLINT     NOT NULL DEFAULT 100 CHECK (full_marks > 0),
+    percentage     NUMERIC(5,2) GENERATED ALWAYS AS (ROUND(marks * 100.0 / full_marks, 2)) STORED,
+    grade          VARCHAR(2)   GENERATED ALWAYS AS (
+                     CASE WHEN marks * 100.0 / full_marks >= 80 THEN 'A+'
+                          WHEN marks * 100.0 / full_marks >= 70 THEN 'A'
+                          WHEN marks * 100.0 / full_marks >= 60 THEN 'A-'
+                          WHEN marks * 100.0 / full_marks >= 50 THEN 'B'
+                          WHEN marks * 100.0 / full_marks >= 40 THEN 'C'
+                          WHEN marks * 100.0 / full_marks >= 33 THEN 'D'
+                          ELSE 'F' END) STORED,
+    grade_point    NUMERIC(3,2) GENERATED ALWAYS AS (
+                     CASE WHEN marks * 100.0 / full_marks >= 80 THEN 5.00
+                          WHEN marks * 100.0 / full_marks >= 70 THEN 4.00
+                          WHEN marks * 100.0 / full_marks >= 60 THEN 3.50
+                          WHEN marks * 100.0 / full_marks >= 50 THEN 3.00
+                          WHEN marks * 100.0 / full_marks >= 40 THEN 2.00
+                          WHEN marks * 100.0 / full_marks >= 33 THEN 1.00
+                          ELSE 0.00 END) STORED,
+    entered_by     INTEGER REFERENCES teacher_accounts(id) ON DELETE SET NULL,
+    created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    CONSTRAINT results_marks_within_full CHECK (marks <= full_marks),
+    UNIQUE (enrollment_id, exam_id, subject_id)
+);
+CREATE INDEX idx_results_exam ON results(exam_id);
+
+-- Per-exam summary for every enrollment: total, GPA (0 if any subject failed) and
+-- position within the section.
+CREATE VIEW exam_summaries AS
+SELECT r.enrollment_id,
+       r.exam_id,
+       en.student_id,
+       en.session_year,
+       en.class_level,
+       en.section,
+       en.roll,
+       SUM(r.marks)                                    AS total_marks,
+       SUM(r.full_marks)                               AS total_full_marks,
+       COUNT(*)                                        AS subject_count,
+       CASE WHEN BOOL_OR(r.grade = 'F') THEN 0.00
+            ELSE ROUND(AVG(r.grade_point), 2) END      AS gpa,
+       BOOL_OR(r.grade = 'F')                          AS has_fail,
+       RANK() OVER (PARTITION BY r.exam_id, en.class_level, en.section
+                    ORDER BY CASE WHEN BOOL_OR(r.grade = 'F') THEN 0 ELSE AVG(r.grade_point) END DESC,
+                             SUM(r.marks) DESC)        AS section_position
+FROM results r
+JOIN enrollments en ON en.id = r.enrollment_id
+GROUP BY r.enrollment_id, r.exam_id, en.student_id, en.session_year, en.class_level, en.section, en.roll;
+
+-- ---------------------------------------------------------------
+-- portal sessions for teachers and students (admins keep admin_sessions)
+-- exactly one owner per session, each with a real foreign key
+-- ---------------------------------------------------------------
+CREATE TABLE portal_sessions (
+    id                  BIGSERIAL PRIMARY KEY,
+    teacher_account_id  INTEGER REFERENCES teacher_accounts(id) ON DELETE CASCADE,
+    student_id          INTEGER REFERENCES students(id) ON DELETE CASCADE,
+    token_hash          CHAR(64)    NOT NULL UNIQUE,
+    expires_at          TIMESTAMPTZ NOT NULL,
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    CONSTRAINT portal_sessions_one_owner CHECK ((teacher_account_id IS NULL) <> (student_id IS NULL))
+);
+CREATE INDEX idx_portal_sessions_expires ON portal_sessions(expires_at);
+
+-- ---------------------------------------------------------------
+-- student achievements: link existing achievements to a student record
+-- ---------------------------------------------------------------
+ALTER TABLE achievements ADD COLUMN student_id INTEGER REFERENCES students(id) ON DELETE SET NULL;
+CREATE INDEX idx_achievements_student ON achievements(student_id);
+
+-- ---------------------------------------------------------------
+-- alumni
+-- ---------------------------------------------------------------
+CREATE TABLE alumni (
+    id             SERIAL PRIMARY KEY,
+    full_name      VARCHAR(120) NOT NULL,
+    batch_year     SMALLINT CHECK (batch_year IS NULL OR batch_year BETWEEN 1940 AND 2100),
+    profession     VARCHAR(160) NOT NULL DEFAULT '',
+    description    TEXT         NOT NULL DEFAULT '',
+    quote          VARCHAR(300) NOT NULL DEFAULT '',
+    photo_url      VARCHAR(300) NOT NULL DEFAULT '',
+    source_url     VARCHAR(300) NOT NULL DEFAULT '',
+    display_order  INTEGER      NOT NULL DEFAULT 100,
+    is_featured    BOOLEAN      NOT NULL DEFAULT TRUE,
+    is_demo        BOOLEAN      NOT NULL DEFAULT FALSE,
+    created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
+    updated_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
+CREATE TRIGGER trg_students_updated         BEFORE UPDATE ON students         FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_exams_updated            BEFORE UPDATE ON exams            FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_teacher_accounts_updated BEFORE UPDATE ON teacher_accounts FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_results_updated          BEFORE UPDATE ON results          FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+CREATE TRIGGER trg_alumni_updated           BEFORE UPDATE ON alumni           FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- ---------------------------------------------------------------
+-- Reference data (not demo): subjects and the classes that study them
+-- (simplified Bangladesh national curriculum)
+-- ---------------------------------------------------------------
+INSERT INTO subjects (code, name) VALUES
+('BAN', 'Bangla'), ('ENG', 'English'), ('MATH', 'Mathematics'), ('SCI', 'Science'),
+('BGS', 'Bangladesh & Global Studies'), ('REL', 'Religion & Moral Education'), ('ICT', 'ICT'),
+('PHY', 'Physics'), ('CHEM', 'Chemistry'), ('BIO', 'Biology'), ('HMATH', 'Higher Mathematics');
+
+INSERT INTO class_subjects (class_level, subject_id, display_order)
+SELECT c, s.id, o
+FROM generate_series(1, 5) AS c
+JOIN (VALUES ('BAN', 1), ('ENG', 2), ('MATH', 3), ('SCI', 4), ('BGS', 5), ('REL', 6)) AS v(code, o) ON TRUE
+JOIN subjects s ON s.code = v.code;
+
+INSERT INTO class_subjects (class_level, subject_id, display_order)
+SELECT c, s.id, o
+FROM generate_series(6, 8) AS c
+JOIN (VALUES ('BAN', 1), ('ENG', 2), ('MATH', 3), ('SCI', 4), ('BGS', 5), ('ICT', 6), ('REL', 7)) AS v(code, o) ON TRUE
+JOIN subjects s ON s.code = v.code;
+
+INSERT INTO class_subjects (class_level, subject_id, display_order)
+SELECT c, s.id, o
+FROM generate_series(9, 10) AS c
+JOIN (VALUES ('BAN', 1), ('ENG', 2), ('MATH', 3), ('PHY', 4), ('CHEM', 5), ('BIO', 6), ('HMATH', 7), ('ICT', 8), ('REL', 9)) AS v(code, o) ON TRUE
+JOIN subjects s ON s.code = v.code;
+
+-- Alumni listed on Wikipedia (public figures; profession only, no invented details)
+INSERT INTO alumni (full_name, profession, description, source_url, display_order) VALUES
+('Tanvir Mokammel', 'Film director', 'Listed among the school''s notable alumni on Wikipedia.', 'https://en.wikipedia.org/wiki/Saint_Joseph%27s_High_School,_Khulna', 1),
+('Kazi Habibul Awal', 'Former Chief Election Commissioner of Bangladesh', 'Listed among the school''s notable alumni on Wikipedia.', 'https://en.wikipedia.org/wiki/Saint_Joseph%27s_High_School,_Khulna', 2),
+('Sheikh Fazlul Karim Selim', 'Politician', 'Listed among the school''s notable alumni on Wikipedia.', 'https://en.wikipedia.org/wiki/Saint_Joseph%27s_High_School,_Khulna', 3),
+('Panchanan Biswas', 'Politician', 'Listed among the school''s notable alumni on Wikipedia.', 'https://en.wikipedia.org/wiki/Saint_Joseph%27s_High_School,_Khulna', 4);

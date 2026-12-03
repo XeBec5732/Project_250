@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Science Fair (illustration, not a photograph)">
+  <title>Science Fair — illustration</title>
+  <rect width="800" height="500" fill="#dfe7f2"/>
+  <rect y="380" width="800" height="120" fill="#8aa067"/>
+  <rect x="120" y="280" width="560" height="20" fill="#7a5b3a"/><rect x="140" y="300" width="20" height="80" fill="#7a5b3a"/><rect x="640" y="300" width="20" height="80" fill="#7a5b3a"/>
+  <rect x="150" y="140" width="500" height="120" fill="#fff" stroke="#162a4a" stroke-width="4"/><text x="400" y="215" font-family="Georgia,serif" font-size="44" text-anchor="middle" fill="#162a4a">SCIENCE FAIR</text>
+  <path d="M220 280 v-50 h20 v50 M210 230 h40" stroke="#1f3a63" stroke-width="5" fill="#cfe3f2"/><path d="M300 280 l30 -60 l30 60 z" fill="#9fd3a8" stroke="#1f3a63" stroke-width="4"/>
+  <rect x="440" y="220" width="120" height="60" fill="#162a4a"/><circle cx="500" cy="250" r="18" fill="#f3c98b"/><path d="M590 280 l30 -70" stroke="#b58a3c" stroke-width="6"/><circle cx="623" cy="205" r="12" fill="#f3c98b"/>
+</svg>

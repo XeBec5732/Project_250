@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Cricket (illustration, not a photograph)">
+  <title>Cricket — illustration</title>
+  <rect width="800" height="500" fill="#dfe7f2"/>
+  <rect y="380" width="800" height="120" fill="#8aa067"/>
+  <rect x="330" y="300" width="140" height="120" fill="#c9b48a"/>
+  <g fill="#fff"><rect x="380" y="290" width="6" height="50"/><rect x="396" y="290" width="6" height="50"/><rect x="412" y="290" width="6" height="50"/></g>
+  <g stroke="#162a4a" stroke-width="10" stroke-linecap="round" fill="none"><path d="M250 260 l0 70 l-20 50 M250 330 l20 50 M250 280 l40 -30"/></g><circle cx="250" cy="240" r="18" fill="#162a4a"/>
+  <path d="M290 250 l60 -70" stroke="#b58a3c" stroke-width="12" stroke-linecap="round"/><circle cx="520" cy="190" r="10" fill="#c8102e"/>
+</svg>

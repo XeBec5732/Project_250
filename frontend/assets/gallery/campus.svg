@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Campus (illustration, not a photograph)">
+  <title>Campus — illustration</title>
+  <rect width="800" height="500" fill="#dfe7f2"/>
+  <rect y="380" width="800" height="120" fill="#8aa067"/>
+  <rect x="120" y="170" width="560" height="210" fill="#f1e3c4"/><rect x="120" y="160" width="560" height="14" fill="#d9c49b"/>
+  <g fill="#2a3f63"><rect x="150" y="200" width="34" height="46" rx="17"/><rect x="150" y="290" width="34" height="46" rx="17"/><rect x="210" y="200" width="34" height="46" rx="17"/><rect x="210" y="290" width="34" height="46" rx="17"/><rect x="270" y="200" width="34" height="46" rx="17"/><rect x="270" y="290" width="34" height="46" rx="17"/><rect x="330" y="200" width="34" height="46" rx="17"/><rect x="330" y="290" width="34" height="46" rx="17"/><rect x="390" y="200" width="34" height="46" rx="17"/><rect x="390" y="290" width="34" height="46" rx="17"/><rect x="450" y="200" width="34" height="46" rx="17"/><rect x="450" y="290" width="34" height="46" rx="17"/><rect x="510" y="200" width="34" height="46" rx="17"/><rect x="510" y="290" width="34" height="46" rx="17"/><rect x="570" y="200" width="34" height="46" rx="17"/><rect x="570" y="290" width="34" height="46" rx="17"/><rect x="630" y="200" width="34" height="46" rx="17"/><rect x="630" y="290" width="34" height="46" rx="17"/></g>
+  <path d="M330 175 L400 120 L470 175 Z" fill="#8e1f2f"/><path d="M370 380 V320 A30 30 0 0 1 430 320 V380 Z" fill="#162a4a"/>
+  <circle cx="80" cy="330" r="60" fill="#5f7a4e"/><circle cx="730" cy="320" r="70" fill="#5f7a4e"/>
+</svg>

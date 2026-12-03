@@ -1,0 +1,7 @@
+.git
+.env
+backend/uploads
+uploads
+docs
+research
+*.md

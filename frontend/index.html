@@ -30,15 +30,16 @@
           </div>
         </div>
       </div>
+      <div class="hero-badge" aria-hidden="true"><div><b id="badge-years">86</b><span>Years of<br>learning</span></div></div>
     </section>
 
     <!-- Quick links -->
     <div class="container quick-links">
       <nav class="quick-grid" aria-label="Quick access">
-        <a href="notices.html"><strong>Notice Board</strong><span>Exams, holidays & announcements</span></a>
-        <a href="admission.html"><strong>Admission</strong><span>Procedure, documents & inquiry form</span></a>
-        <a href="teachers.html"><strong>Our Teachers</strong><span>Faculty directory</span></a>
-        <a href="about.html"><strong>About the School</strong><span>History, mission & campus</span></a>
+        <a href="notices.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="qt"><strong>Notice Board</strong><span>Exams, holidays & announcements</span></span></a>
+        <a href="admission.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/></svg></span><span class="qt"><strong>Admission</strong><span>Procedure & inquiry form</span></span></a>
+        <a href="login.html?role=student"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span class="qt"><strong>Check Results</strong><span>Student portal login</span></span></a>
+        <a href="teachers.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.1a4 4 0 0 1 0 7.8M22 21v-2a4 4 0 0 0-3-3.9"/></svg></span><span class="qt"><strong>Our Teachers</strong><span>Faculty directory</span></span></a>
       </nav>
     </div>
 
@@ -62,6 +63,26 @@
           <div class="principal-head" id="principal-head"></div>
           <div id="principal-message"><p class="loading">Loading…</p></div>
         </aside>
+      </div>
+    </section>
+
+    <!-- School in numbers -->
+    <section class="stats-band">
+      <div class="container stats-grid">
+        <div>
+          <span class="kicker">School in numbers</span>
+          <h2>A growing community of learners</h2>
+          <div class="big-stats">
+            <div class="big-stat"><b data-stat="students">0</b><span>Students this session</span></div>
+            <div class="big-stat"><b data-stat="teachers">0</b><span>Teachers</span></div>
+            <div class="big-stat"><b data-stat="years">0</b><span>Years since 1940</span></div>
+            <div class="big-stat"><b data-stat="alumni">0</b><span>Alumni featured</span></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>Students by class <span class="card-meta" id="stats-session"></span></h3>
+          <div id="class-chart"><p class="loading">Loading…</p></div>
+        </div>
       </div>
     </section>
 
@@ -103,6 +124,27 @@
       </div>
     </section>
 
+    <!-- Alumni -->
+    <section class="section section-alt" id="alumni">
+      <div class="container">
+        <div class="section-head"><div><span class="kicker">Alumni</span><h2>Our proud alumni</h2></div>
+          <div class="track-nav"><button type="button" data-scroll="-1" aria-label="Previous alumni">←</button><button type="button" data-scroll="1" aria-label="Next alumni">→</button></div></div>
+        <div class="alumni-track" id="home-alumni"><p class="loading">Loading…</p></div>
+      </div>
+    </section>
+
+    <!-- Portals -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><div><span class="kicker">Online services</span><h2>Portals for students, teachers & staff</h2></div></div>
+        <div class="portal-cta">
+          <a href="login.html?role=student"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span><strong>Student portal</strong><span>View your profile, results, previous results and achievements</span></span></a>
+          <a href="login.html?role=teacher"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg></span><span><strong>Teacher portal</strong><span>Manage student records, enter or upload marks, publish results</span></span></a>
+          <a href="login.html?role=admin"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Administration</strong><span>Website content, teachers, notices and admissions</span></span></a>
+        </div>
+      </div>
+    </section>
+
     <!-- Facilities -->
     <section class="section section-alt">
       <div class="container">
@@ -140,6 +182,7 @@
   <script src="js/api.js"></script>
   <script src="js/main.js"></script>
   <script src="js/visitor.js"></script>
+  <script src="js/charts.js"></script>
   <script src="js/components.js"></script>
   <script src="js/home.js"></script>
 </body>

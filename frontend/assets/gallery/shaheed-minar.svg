@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Shaheed Minar (illustration, not a photograph)">
+  <title>Shaheed Minar — illustration</title>
+  <rect width="800" height="500" fill="#dfe7f2"/>
+  <rect y="380" width="800" height="120" fill="#8aa067"/>
+  <circle cx="400" cy="230" r="120" fill="#c8102e"/>
+  <rect x="250" y="360" width="300" height="20" fill="#e9e4da"/>
+  <g fill="#ffffff" stroke="#c9c3b6" stroke-width="2"><rect x="380" y="120" width="40" height="240"/><path d="M380 120 h40 l30 -40 h-40 z"/><rect x="320" y="170" width="30" height="190"/><rect x="450" y="170" width="30" height="190"/><rect x="270" y="210" width="26" height="150"/><rect x="504" y="210" width="26" height="150"/></g>
+  <g fill="#e8b4c0"><circle cx="330" cy="395" r="9"/><circle cx="350" cy="400" r="9"/><circle cx="450" cy="398" r="9"/><circle cx="470" cy="394" r="9"/></g>
+</svg>
