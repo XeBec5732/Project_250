@@ -74,6 +74,9 @@
     // Send the login form to the Go server
     document.getElementById("login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const button = e.target.querySelector("button[type=submit]");
+      button.disabled = true;
+      button.textContent = "Logging in…";
       try {
         await api("/api/login", "POST", {
           role: role,
@@ -83,6 +86,8 @@
         location.href = role === "admin" ? "admin.html" : "student.html";
       } catch (err) {
         document.getElementById("message").textContent = err.message;
+        button.disabled = false;
+        button.textContent = "Log in";
       }
     });
   </script>
