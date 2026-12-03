@@ -116,6 +116,14 @@ document.querySelector(".menu-btn")?.addEventListener("click", () => {
   document.querySelector(".nav-links").classList.toggle("open");
 });
 
+// Notices page: checkbox to show only important notices
+document.getElementById("only-important")?.addEventListener("change", (e) => {
+  document.querySelectorAll("#notices .notice").forEach(notice => {
+    const important = notice.querySelector(".tag-red");
+    notice.style.display = e.target.checked && !important ? "none" : "";
+  });
+});
+
 // Footer year updates by itself
 document.querySelectorAll(".year").forEach(el => (el.textContent = new Date().getFullYear()));
 
