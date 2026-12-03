@@ -49,6 +49,8 @@ func login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	form.Username = strings.TrimSpace(form.Username)
+
 	var id int
 	var hash string
 	var err error
