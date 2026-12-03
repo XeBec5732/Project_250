@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"log"
 	"net/http"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -78,10 +79,14 @@ func serveWebsite(w http.ResponseWriter, r *http.Request) {
 
 	isPage := strings.HasSuffix(path, ".html") && strings.Count(path, "/") == 1
 	isAsset := strings.HasPrefix(path, "/css/") || strings.HasPrefix(path, "/js/")
-	if (!isPage && !isAsset) || strings.Contains(path, "..") {
-		http.NotFound(w, r)
+	file := filepath.Join(getEnv("WEBSITE_DIR", ".."), path)
+	if _, err := os.Stat(file); err != nil || (!isPage && !isAsset) || strings.Contains(path, "..") {
+		page, _ := os.ReadFile(filepath.Join(getEnv("WEBSITE_DIR", ".."), "404.html"))
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusNotFound)
+		w.Write(page)
 		return
 	}
 
-	http.ServeFile(w, r, filepath.Join(getEnv("WEBSITE_DIR", ".."), path))
+	http.ServeFile(w, r, file)
 }
