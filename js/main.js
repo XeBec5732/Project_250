@@ -116,4 +116,7 @@ document.querySelector(".menu-btn")?.addEventListener("click", () => {
   document.querySelector(".nav-links").classList.toggle("open");
 });
 
+// Footer year updates by itself
+document.querySelectorAll(".year").forEach(el => (el.textContent = new Date().getFullYear()));
+
 fillPage();
