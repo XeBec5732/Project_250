@@ -62,6 +62,14 @@ Or with Docker: `docker compose up --build`, then open http://localhost:8080
 | Student | 2026001 … 2026010             | student123 |
 | Admin   | admin                         | admin123   |
 
+## Features
+
+- Home page with latest notices and co-curricular activities
+- Teachers, Co-curricular and Notices pages (filter for important notices)
+- Student login: marks, grades, GPA, pass/fail status and a print button
+- Admin login: add or delete students, marks, teachers, notices and activities, plus a student search
+- Custom 404 page, works on mobile, keyboard friendly
+
 ## How it works
 
 1. The browser opens a page, for example `teachers.html`.
