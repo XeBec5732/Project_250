@@ -105,6 +105,9 @@ async function fillPage() {
     }
   } catch (err) {
     console.error(err);
+    [teachers, activities, notices].forEach(box => {
+      if (box) box.innerHTML = '<p class="message error">Could not load data. Please try again later.</p>';
+    });
   }
 }
 
