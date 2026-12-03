@@ -46,6 +46,9 @@ func setupDatabase() {
 
 	createFirstAdmin()
 
+	// remove old login sessions that already expired
+	db.Exec("DELETE FROM sessions WHERE expires_at < NOW()")
+
 	// Students added by seed.sql have no password yet, so give them the demo password
 	db.Exec("UPDATE students SET password_hash = $1 WHERE password_hash = ''",
 		hashPassword(getEnv("STUDENT_PASSWORD", "student123")))
