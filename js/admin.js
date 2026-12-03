@@ -49,6 +49,14 @@ async function loadActivities() {
         <td>${deleteButton("/api/admin/activities/" + a.id)}</td></tr>`).join("");
 }
 
+// Search box above the students table: hide rows that don't match
+document.getElementById("student-search").addEventListener("input", (e) => {
+  const text = e.target.value.toLowerCase();
+  document.querySelectorAll("#students-table tr").forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(text) ? "" : "none";
+  });
+});
+
 // ---------- Results of one student ----------
 
 let currentStudent = "";
