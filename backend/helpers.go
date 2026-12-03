@@ -20,8 +20,9 @@ func sendError(w http.ResponseWriter, status int, message string) {
 	sendJSON(w, status, map[string]string{"error": message})
 }
 
-// readJSON reads the JSON body that the browser sent
+// readJSON reads the JSON body that the browser sent (max 1 MB)
 func readJSON(r *http.Request, v any) error {
+	r.Body = http.MaxBytesReader(nil, r.Body, 1<<20)
 	return json.NewDecoder(r.Body).Decode(v)
 }
 
