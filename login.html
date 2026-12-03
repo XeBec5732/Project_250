@@ -44,6 +44,10 @@
           <label for="password">Password</label>
           <input id="password" type="password" placeholder="••••••••" required>
         </div>
+        <div class="field check">
+          <input type="checkbox" id="show-password">
+          <label for="show-password" style="margin:0; font-weight:400">Show password</label>
+        </div>
         <button class="btn" type="submit">Log in</button>
         <p class="message error" id="message"></p>
       </form>
@@ -70,6 +74,10 @@
 
     document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => selectRole(b.dataset.role)));
     if (location.search.includes("admin")) selectRole("admin");
+
+    document.getElementById("show-password").addEventListener("change", (e) => {
+      document.getElementById("password").type = e.target.checked ? "text" : "password";
+    });
 
     // Send the login form to the Go server
     document.getElementById("login-form").addEventListener("submit", async (e) => {
