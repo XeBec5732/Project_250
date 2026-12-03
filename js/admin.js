@@ -132,6 +132,7 @@ document.querySelectorAll(".add-form").forEach(form => {
 document.addEventListener("click", async (e) => {
   const url = e.target.dataset?.delete;
   if (!url) return;
+  if (!confirm("Are you sure you want to delete this?")) return;
   await api(url, "DELETE");
   loadAll();
 });
