@@ -179,6 +179,13 @@ tr:last-child td { border-bottom: 0; }
 .form-row .field { margin-bottom: 0; }
 .search-row { display: flex; gap: 12px; max-width: 420px; }
 
+/* ---------- Printing the result ---------- */
+@media print {
+  .nav, .no-print, .exam-tabs, #demo-badge { display: none !important; }
+  body { background: #fff; }
+  .stat, .panel { border-color: #ccc; }
+}
+
 /* ---------- Mobile ---------- */
 @media (max-width: 900px) {
   .hero .container, .about-grid { grid-template-columns: 1fr; gap: 40px; }
