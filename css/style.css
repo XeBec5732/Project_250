@@ -179,6 +179,9 @@ tr:last-child td { border-bottom: 0; }
 .form-row .field { margin-bottom: 0; }
 .search-row { display: flex; gap: 12px; max-width: 420px; }
 
+/* ---------- Keyboard focus (for people using Tab key) ---------- */
+a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
 /* ---------- Printing the result ---------- */
 @media print {
   .nav, .no-print, .exam-tabs, #demo-badge { display: none !important; }
