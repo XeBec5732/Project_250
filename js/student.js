@@ -35,7 +35,10 @@ function showExam(index) {
   document.getElementById("total").textContent = exam.total;
   document.getElementById("gpa").textContent = exam.gpa.toFixed(2);
   document.getElementById("grade").textContent = exam.grade;
-  document.getElementById("subjects").textContent = exam.subjects.length;
+  const passed = exam.grade !== "F";
+  const status = document.getElementById("status");
+  status.textContent = passed ? "Passed" : "Failed";
+  status.style.color = passed ? "#3d7a4f" : "var(--red)";
 
   document.getElementById("result-rows").innerHTML = exam.subjects.map(sub => `
     <tr>
