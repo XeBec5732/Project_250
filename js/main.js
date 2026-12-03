@@ -82,6 +82,11 @@ async function fillPage() {
   const activities = document.getElementById("activities");
   const notices = document.getElementById("notices");
 
+  // show "Loading..." until the data comes
+  [teachers, activities, notices].forEach(box => {
+    if (box) box.innerHTML = '<p class="muted">Loading…</p>';
+  });
+
   try {
     if (teachers) {
       const list = await api("/api/teachers");
