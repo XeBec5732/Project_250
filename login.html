@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login · St. Joseph's High School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="container">
+      <a href="index.html" class="brand">
+        <div class="crest">SJ</div>
+        <div class="brand-name">St. Joseph's <small>High School · Khulna</small></div>
+      </a>
+      <div class="nav-links" style="display:flex; position:static; padding:0; background:none; border:0">
+        <a href="index.html">← Back to website</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="login-page">
+    <div class="login-box">
+      <p class="eyebrow">School portal</p>
+      <h1>Welcome back</h1>
+      <p class="muted">Log in to continue.</p>
+
+      <div class="tabs">
+        <button type="button" data-role="student" class="active">Student</button>
+        <button type="button" data-role="admin">Admin</button>
+      </div>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="username" id="username-label">Student ID</label>
+          <input id="username" placeholder="e.g. 2026001" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="••••••••" required>
+        </div>
+        <button class="btn" type="submit">Log in</button>
+        <p class="message error" id="message"></p>
+      </form>
+
+      <p class="hint" id="hint">Demo: 2026001 / student123</p>
+    </div>
+  </main>
+
+  <script src="js/demo.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    let role = "student";
+
+    // Switch between Student and Admin
+    function selectRole(newRole) {
+      role = newRole;
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("active", b.dataset.role === role));
+      const isStudent = role === "student";
+      document.getElementById("username-label").textContent = isStudent ? "Student ID" : "Username";
+      document.getElementById("username").placeholder = isStudent ? "e.g. 2026001" : "admin";
+      document.getElementById("hint").textContent = isStudent ? "Demo: 2026001 / student123" : "Demo: admin / admin123";
+      document.getElementById("message").textContent = "";
+    }
+
+    document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => selectRole(b.dataset.role)));
+    if (location.search.includes("admin")) selectRole("admin");
+
+    // Send the login form to the Go server
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await api("/api/login", "POST", {
+          role: role,
+          username: document.getElementById("username").value.trim(),
+          password: document.getElementById("password").value,
+        });
+        location.href = role === "admin" ? "admin.html" : "student.html";
+      } catch (err) {
+        document.getElementById("message").textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>

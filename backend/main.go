@@ -1,12 +1,16 @@
+// St. Joseph's High School website - Go backend
+// Run with:  cd backend && go mod tidy && go run .
 package main
 
 import (
 	"database/sql"
 	"log"
 	"net/http"
-	"os"
+	"path/filepath"
+	"strings"
 )
 
+// db is the database connection used by every handler
 var db *sql.DB
 
 func main() {
@@ -17,75 +21,60 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	// public pages use these
-	mux.HandleFunc("GET /api/school", getSchool)
-	mux.HandleFunc("GET /api/teachers", getTeachers)
-	mux.HandleFunc("GET /api/staff", getStaff)
-	mux.HandleFunc("GET /api/notices", getNotices)
-	mux.HandleFunc("GET /api/events", getEvents)
-	mux.HandleFunc("GET /api/alumni", getAlumni)
-	mux.HandleFunc("GET /api/achievements", getAchievements)
-	mux.HandleFunc("GET /api/gallery", getGallery)
-	mux.HandleFunc("GET /api/stats", getStats)
-	mux.HandleFunc("POST /api/admissions", addAdmission)
-	mux.HandleFunc("POST /api/visit", countVisit)
+	// Public data (anyone can see)
+	mux.HandleFunc("GET /api/teachers", listTeachers)
+	mux.HandleFunc("GET /api/activities", listActivities)
+	mux.HandleFunc("GET /api/notices", listNotices)
 
-	// login / logout (same for admin, teacher and student)
+	// Login and logout (for both students and admins)
 	mux.HandleFunc("POST /api/login", login)
 	mux.HandleFunc("POST /api/logout", logout)
-	mux.HandleFunc("GET /api/me", me)
-	mux.HandleFunc("PUT /api/password", changePassword)
 
-	// admin panel
-	mux.HandleFunc("GET /api/admin/dashboard", only("admin", adminDashboard))
-	mux.HandleFunc("PUT /api/admin/school", only("admin", updateSchool))
-	mux.HandleFunc("GET /api/admin/admissions", only("admin", listAdmissions))
-	mux.HandleFunc("PUT /api/admin/admissions/{id}", only("admin", updateAdmission))
-	mux.HandleFunc("DELETE /api/admin/admissions/{id}", only("admin", deleteAdmission))
-	mux.HandleFunc("PUT /api/admin/teachers/{id}/password", only("admin", setTeacherPassword))
-	mux.HandleFunc("GET /api/admin/{table}", only("admin", listRows))
-	mux.HandleFunc("POST /api/admin/{table}", only("admin", addRow))
-	mux.HandleFunc("PUT /api/admin/{table}/{id}", only("admin", updateRow))
-	mux.HandleFunc("DELETE /api/admin/{table}/{id}", only("admin", deleteRow))
+	// Student only
+	mux.HandleFunc("GET /api/student/result", onlyFor("student", studentResult))
 
-	// teacher panel
-	mux.HandleFunc("GET /api/teacher/students", only("teacher", listStudents))
-	mux.HandleFunc("GET /api/teacher/students/{id}", only("teacher", getStudent))
-	mux.HandleFunc("POST /api/teacher/students", only("teacher", addStudent))
-	mux.HandleFunc("PUT /api/teacher/students/{id}", only("teacher", updateStudent))
-	mux.HandleFunc("DELETE /api/teacher/students/{id}", only("teacher", deleteStudent))
-	mux.HandleFunc("PUT /api/teacher/students/{id}/password", only("teacher", setStudentPassword))
-	mux.HandleFunc("POST /api/teacher/achievements", only("teacher", addAchievement))
-	mux.HandleFunc("DELETE /api/teacher/achievements/{id}", only("teacher", deleteAchievement))
-	mux.HandleFunc("GET /api/teacher/exams", only("teacher", listExams))
-	mux.HandleFunc("POST /api/teacher/exams", only("teacher", addExam))
-	mux.HandleFunc("PUT /api/teacher/exams/{id}", only("teacher", publishExam))
-	mux.HandleFunc("GET /api/teacher/marks", only("teacher", getMarkSheet))
-	mux.HandleFunc("POST /api/teacher/marks", only("teacher", saveMarks))
-	mux.HandleFunc("POST /api/teacher/marks/upload", only("teacher", uploadMarksCSV))
-	mux.HandleFunc("GET /api/teacher/summary", only("teacher", classSummary))
+	// Admin only
+	mux.HandleFunc("GET /api/admin/stats", onlyFor("admin", adminStats))
 
-	// student panel
-	mux.HandleFunc("GET /api/student/profile", only("student", studentProfile))
-	mux.HandleFunc("GET /api/student/results", only("student", studentResults))
+	mux.HandleFunc("GET /api/admin/students", onlyFor("admin", adminListStudents))
+	mux.HandleFunc("POST /api/admin/students", onlyFor("admin", adminAddStudent))
+	mux.HandleFunc("DELETE /api/admin/students/{id}", onlyFor("admin", deleteRow("students")))
 
-	// file upload (admin or teacher)
-	mux.HandleFunc("POST /api/upload", uploadFile)
+	mux.HandleFunc("GET /api/admin/results", onlyFor("admin", adminListResults))
+	mux.HandleFunc("POST /api/admin/results", onlyFor("admin", adminSaveResult))
+	mux.HandleFunc("DELETE /api/admin/results/{id}", onlyFor("admin", deleteRow("results")))
 
-	// html, css, js and uploaded files
-	os.MkdirAll("uploads", 0755)
-	mux.Handle("GET /uploads/", http.StripPrefix("/uploads/", http.FileServer(http.Dir("uploads"))))
-	mux.Handle("GET /", http.FileServer(http.Dir(getEnv("FRONTEND_DIR", "../frontend"))))
+	mux.HandleFunc("POST /api/admin/teachers", onlyFor("admin", adminAddTeacher))
+	mux.HandleFunc("DELETE /api/admin/teachers/{id}", onlyFor("admin", deleteRow("teachers")))
+
+	mux.HandleFunc("POST /api/admin/notices", onlyFor("admin", adminAddNotice))
+	mux.HandleFunc("DELETE /api/admin/notices/{id}", onlyFor("admin", deleteRow("notices")))
+
+	mux.HandleFunc("POST /api/admin/activities", onlyFor("admin", adminAddActivity))
+	mux.HandleFunc("DELETE /api/admin/activities/{id}", onlyFor("admin", deleteRow("activities")))
+
+	// Everything else is a website file (HTML, CSS, JS) from the project folder
+	mux.HandleFunc("/", serveWebsite)
 
 	port := getEnv("PORT", "8080")
 	log.Println("Server running on http://localhost:" + port)
-	log.Fatal(http.ListenAndServe(":"+port, logRequests(mux)))
+	log.Fatal(http.ListenAndServe(":"+port, mux))
 }
 
-// logRequests prints every request in the terminal (helps while testing)
-func logRequests(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		log.Println(r.Method, r.URL.Path)
-		next.ServeHTTP(w, r)
-	})
+// serveWebsite sends the HTML pages, css/ and js/ files from the project folder.
+// Only these files are allowed, so nobody can download .env or the Go code.
+func serveWebsite(w http.ResponseWriter, r *http.Request) {
+	path := r.URL.Path
+	if path == "/" {
+		path = "/index.html"
+	}
+
+	isPage := strings.HasSuffix(path, ".html") && strings.Count(path, "/") == 1
+	isAsset := strings.HasPrefix(path, "/css/") || strings.HasPrefix(path, "/js/")
+	if (!isPage && !isAsset) || strings.Contains(path, "..") {
+		http.NotFound(w, r)
+		return
+	}
+
+	http.ServeFile(w, r, filepath.Join(getEnv("WEBSITE_DIR", ".."), path))
 }

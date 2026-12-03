@@ -1,70 +1,94 @@
 package main
 
 import (
+	"crypto/pbkdf2"
 	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/hex"
 	"net/http"
 	"strings"
-	"time"
-
-	"golang.org/x/crypto/bcrypt"
 )
 
-// Which table and column to check for each type of login
-var loginTables = map[string]string{
-	"admin":   "SELECT id, password_hash FROM admins WHERE username = $1",
-	"teacher": "SELECT id, password_hash FROM teachers WHERE username = $1",
-	"student": "SELECT id, password_hash FROM students WHERE UPPER(student_code) = UPPER($1)",
-}
+// ---------- Passwords ----------
+// We never save the real password. We save "salt:hash".
+// The salt is random, so two students with the same password get different hashes.
 
 func hashPassword(password string) string {
-	hash, _ := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
-	return string(hash)
+	salt := make([]byte, 16)
+	rand.Read(salt)
+	key, _ := pbkdf2.Key(sha256.New, password, salt, 100000, 32)
+	return hex.EncodeToString(salt) + ":" + hex.EncodeToString(key)
 }
 
-func checkPassword(hash, password string) bool {
-	return hash != "" && bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) == nil
-}
-
-// POST /api/login   body: {"role": "student", "username": "S202607A05", "password": "..."}
-func login(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		Role     string `json:"role"`
-		Username string `json:"username"`
-		Password string `json:"password"`
+func checkPassword(password, saved string) bool {
+	parts := strings.Split(saved, ":")
+	if len(parts) != 2 {
+		return false
 	}
-	readJSON(r, &body)
+	salt, err := hex.DecodeString(parts[0])
+	if err != nil {
+		return false
+	}
+	key, _ := pbkdf2.Key(sha256.New, password, salt, 100000, 32)
+	return subtle.ConstantTimeCompare([]byte(hex.EncodeToString(key)), []byte(parts[1])) == 1
+}
 
-	query, ok := loginTables[body.Role]
-	if !ok {
-		sendError(w, 400, "Unknown login type")
+// ---------- Login / logout ----------
+
+type loginForm struct {
+	Role     string `json:"role"` // "student" or "admin"
+	Username string `json:"username"`
+	Password string `json:"password"`
+}
+
+func login(w http.ResponseWriter, r *http.Request) {
+	var form loginForm
+	if readJSON(r, &form) != nil {
+		sendError(w, 400, "Invalid request")
 		return
 	}
 
 	var id int
 	var hash string
-	err := db.QueryRow(query, strings.TrimSpace(body.Username)).Scan(&id, &hash)
-	if err != nil || !checkPassword(hash, body.Password) {
-		sendError(w, 401, "Wrong username or password")
+	var err error
+
+	switch form.Role {
+	case "student":
+		err = db.QueryRow("SELECT id, password_hash FROM students WHERE student_id = $1", form.Username).Scan(&id, &hash)
+	case "admin":
+		err = db.QueryRow("SELECT id, password_hash FROM admins WHERE username = $1", form.Username).Scan(&id, &hash)
+	default:
+		sendError(w, 400, "Unknown role")
 		return
 	}
 
-	// make a random token, save it in the sessions table and give it to the browser as a cookie
-	bytes := make([]byte, 32)
-	rand.Read(bytes)
-	token := hex.EncodeToString(bytes)
-	db.Exec("INSERT INTO sessions (token, role, user_id, expires_at) VALUES ($1, $2, $3, $4)",
-		token, body.Role, id, time.Now().Add(12*time.Hour))
+	if err != nil || !checkPassword(form.Password, hash) {
+		sendError(w, 401, "Wrong ID or password")
+		return
+	}
+
+	// Make a random token, save it in the database and in a browser cookie
+	tokenBytes := make([]byte, 32)
+	rand.Read(tokenBytes)
+	token := hex.EncodeToString(tokenBytes)
+
+	_, err = db.Exec("INSERT INTO sessions (token, role, user_id, expires_at) VALUES ($1, $2, $3, NOW() + INTERVAL '1 day')",
+		token, form.Role, id)
+	if err != nil {
+		sendError(w, 500, "Could not log in")
+		return
+	}
 
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session",
 		Value:    token,
 		Path:     "/",
-		HttpOnly: true,                    // JavaScript cannot read it
-		SameSite: http.SameSiteStrictMode, // not sent from other websites
-		MaxAge:   12 * 60 * 60,
+		MaxAge:   86400, // 1 day
+		HttpOnly: true,  // JavaScript cannot read it
+		SameSite: http.SameSiteLaxMode,
 	})
-	sendJSON(w, 200, map[string]any{"role": body.Role, "id": id})
+	sendJSON(w, 200, map[string]string{"role": form.Role})
 }
 
 func logout(w http.ResponseWriter, r *http.Request) {
@@ -75,73 +99,30 @@ func logout(w http.ResponseWriter, r *http.Request) {
 	sendJSON(w, 200, map[string]string{"message": "Logged out"})
 }
 
-// currentUser finds who is logged in from the session cookie
-func currentUser(r *http.Request) (role string, id int) {
-	cookie, err := r.Cookie("session")
-	if err != nil {
-		return "", 0
-	}
-	db.QueryRow("SELECT role, user_id FROM sessions WHERE token = $1 AND expires_at > NOW()",
-		cookie.Value).Scan(&role, &id)
-	return role, id
-}
+// ---------- Protecting pages ----------
 
-// only() protects a handler so that just one type of user can use it.
-// The handler also gets the logged in user's id.
-func only(role string, handler func(http.ResponseWriter, *http.Request, int)) http.HandlerFunc {
+// protectedHandler is a handler that also gets the id of the logged-in user
+type protectedHandler func(w http.ResponseWriter, r *http.Request, userID int)
+
+// onlyFor checks the session cookie. If the user is not logged in with the
+// right role, it stops the request. Otherwise it runs the real handler.
+func onlyFor(role string, next protectedHandler) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		userRole, userID := currentUser(r)
-		if userRole != role {
-			sendError(w, 401, "Please log in as "+role)
+		cookie, err := r.Cookie("session")
+		if err != nil {
+			sendError(w, 401, "Please log in")
 			return
 		}
-		handler(w, r, userID)
-	}
-}
 
-// GET /api/me - tells the page who is logged in
-func me(w http.ResponseWriter, r *http.Request) {
-	role, id := currentUser(r)
-	if role == "" {
-		sendError(w, 401, "Not logged in")
-		return
-	}
-	var name string
-	switch role {
-	case "admin":
-		db.QueryRow("SELECT username FROM admins WHERE id = $1", id).Scan(&name)
-	case "teacher":
-		db.QueryRow("SELECT name FROM teachers WHERE id = $1", id).Scan(&name)
-	case "student":
-		db.QueryRow("SELECT name FROM students WHERE id = $1", id).Scan(&name)
-	}
-	sendJSON(w, 200, map[string]any{"role": role, "id": id, "name": name})
-}
+		var savedRole string
+		var userID int
+		err = db.QueryRow("SELECT role, user_id FROM sessions WHERE token = $1 AND expires_at > NOW()",
+			cookie.Value).Scan(&savedRole, &userID)
+		if err != nil || savedRole != role {
+			sendError(w, 401, "Please log in")
+			return
+		}
 
-// PUT /api/password - any logged in user can change their own password
-func changePassword(w http.ResponseWriter, r *http.Request) {
-	role, id := currentUser(r)
-	if role == "" {
-		sendError(w, 401, "Not logged in")
-		return
+		next(w, r, userID)
 	}
-	var body struct {
-		Old string `json:"old_password"`
-		New string `json:"new_password"`
-	}
-	readJSON(r, &body)
-
-	table := map[string]string{"admin": "admins", "teacher": "teachers", "student": "students"}[role]
-	var hash string
-	db.QueryRow("SELECT password_hash FROM "+table+" WHERE id = $1", id).Scan(&hash)
-	if !checkPassword(hash, body.Old) {
-		sendError(w, 400, "Old password is wrong")
-		return
-	}
-	if len(body.New) < 6 {
-		sendError(w, 400, "New password must be at least 6 characters")
-		return
-	}
-	db.Exec("UPDATE "+table+" SET password_hash = $1 WHERE id = $2", hashPassword(body.New), id)
-	sendJSON(w, 200, map[string]string{"message": "Password changed"})
 }

@@ -1,237 +1,169 @@
 package main
 
 import (
-	"crypto/rand"
-	"encoding/hex"
-	"fmt"
-	"io"
 	"net/http"
-	"os"
+	"strconv"
 	"strings"
 )
 
-// Tables the admin can add / edit / delete, with the columns the form can change.
-// Column names come only from this list, and values are always sent as $1, $2 ...
-// so nobody can inject SQL through the form.
-var adminTables = map[string][]string{
-	"teachers": {"name", "designation", "subject", "qualification", "photo", "username"},
-	"staff":    {"name", "designation", "category", "description"},
-	"notices":  {"title", "category", "description", "pdf", "important"},
-	"events":   {"title", "type", "category", "description", "event_date", "image"},
-	"alumni":   {"name", "batch", "profession", "quote"},
-	"gallery":  {"title", "image"},
+// All handlers in this file are only for the admin (see onlyFor in auth.go).
+
+// adminStats gives the numbers shown on the admin dashboard
+func adminStats(w http.ResponseWriter, r *http.Request, userID int) {
+	stats := map[string]int{}
+	for _, table := range []string{"students", "teachers", "notices", "activities"} {
+		var count int
+		db.QueryRow("SELECT COUNT(*) FROM " + table).Scan(&count)
+		stats[table] = count
+	}
+	sendJSON(w, 200, stats)
 }
 
-// GET /api/admin/{table}
-func listRows(w http.ResponseWriter, r *http.Request, adminID int) {
-	table := r.PathValue("table")
-	columns, ok := adminTables[table]
-	if !ok {
-		sendError(w, 404, "Unknown table")
+// ---------- Students ----------
+
+func adminListStudents(w http.ResponseWriter, r *http.Request, userID int) {
+	rows, err := db.Query("SELECT id, student_id, name, class, section, roll, guardian, phone FROM students ORDER BY class DESC, section, roll")
+	if err != nil {
+		sendError(w, 500, "Database error")
 		return
 	}
-	queryList(w, "SELECT id, "+strings.Join(columns, ", ")+" FROM "+table+" ORDER BY id DESC")
+	defer rows.Close()
+
+	students := []Student{}
+	for rows.Next() {
+		var s Student
+		rows.Scan(&s.ID, &s.StudentID, &s.Name, &s.Class, &s.Section, &s.Roll, &s.Guardian, &s.Phone)
+		students = append(students, s)
+	}
+	sendJSON(w, 200, students)
 }
 
-// formValues reads the JSON form and returns the values in the same order as columns.
-// Empty values become NULL.
-func formValues(r *http.Request, columns []string) ([]any, error) {
-	var form map[string]any
-	if err := readJSON(r, &form); err != nil {
-		return nil, err
+type newStudent struct {
+	Student
+	Password string `json:"password"`
+}
+
+func adminAddStudent(w http.ResponseWriter, r *http.Request, userID int) {
+	var s newStudent
+	if readJSON(r, &s) != nil || s.StudentID == "" || s.Name == "" {
+		sendError(w, 400, "Student ID and name are required")
+		return
 	}
-	values := []any{}
-	for _, col := range columns {
-		v := form[col]
-		if v == nil || v == "" {
-			values = append(values, nil)
-		} else {
-			values = append(values, fmt.Sprint(v))
+	if s.Password == "" {
+		s.Password = "student123"
+	}
+
+	_, err := db.Exec(`INSERT INTO students (student_id, name, class, section, roll, guardian, phone, password_hash)
+	                   VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+		s.StudentID, s.Name, s.Class, strings.ToUpper(s.Section), s.Roll, s.Guardian, s.Phone, hashPassword(s.Password))
+	if err != nil {
+		sendError(w, 400, "Could not add student. The Student ID may already exist or the class is not 1-10.")
+		return
+	}
+	sendJSON(w, 201, map[string]string{"message": "Student added"})
+}
+
+// ---------- Results ----------
+
+// adminListResults: /api/admin/results?student=2026001
+func adminListResults(w http.ResponseWriter, r *http.Request, userID int) {
+	var s Student
+	err := db.QueryRow("SELECT id, student_id, name, class, section, roll FROM students WHERE student_id = $1",
+		r.URL.Query().Get("student")).Scan(&s.ID, &s.StudentID, &s.Name, &s.Class, &s.Section, &s.Roll)
+	if err != nil {
+		sendError(w, 404, "No student with this ID")
+		return
+	}
+	sendJSON(w, 200, map[string]any{"student": s, "exams": getExamResults(s.ID)})
+}
+
+type resultForm struct {
+	StudentID string `json:"student_id"`
+	Exam      string `json:"exam"`
+	Subject   string `json:"subject"`
+	Marks     int    `json:"marks"`
+}
+
+// adminSaveResult adds marks. If marks for the same exam and subject exist, they are updated.
+func adminSaveResult(w http.ResponseWriter, r *http.Request, userID int) {
+	var f resultForm
+	if readJSON(r, &f) != nil || f.Exam == "" || f.Subject == "" || f.Marks < 0 || f.Marks > 100 {
+		sendError(w, 400, "Fill in exam, subject and marks (0-100)")
+		return
+	}
+
+	var id int
+	if db.QueryRow("SELECT id FROM students WHERE student_id = $1", f.StudentID).Scan(&id) != nil {
+		sendError(w, 404, "No student with this ID")
+		return
+	}
+
+	_, err := db.Exec(`INSERT INTO results (student_id, exam, subject, marks) VALUES ($1, $2, $3, $4)
+	                   ON CONFLICT (student_id, exam, subject) DO UPDATE SET marks = EXCLUDED.marks`,
+		id, strings.TrimSpace(f.Exam), strings.TrimSpace(f.Subject), f.Marks)
+	if err != nil {
+		sendError(w, 500, "Could not save marks")
+		return
+	}
+	sendJSON(w, 201, map[string]string{"message": "Marks saved"})
+}
+
+// ---------- Teachers, notices, activities ----------
+
+func adminAddTeacher(w http.ResponseWriter, r *http.Request, userID int) {
+	var t Teacher
+	if readJSON(r, &t) != nil || t.Name == "" || t.Designation == "" || t.Subject == "" {
+		sendError(w, 400, "Name, designation and subject are required")
+		return
+	}
+	_, err := db.Exec("INSERT INTO teachers (name, designation, subject, qualification) VALUES ($1, $2, $3, $4)",
+		t.Name, t.Designation, t.Subject, t.Qualification)
+	if err != nil {
+		sendError(w, 500, "Could not add teacher")
+		return
+	}
+	sendJSON(w, 201, map[string]string{"message": "Teacher added"})
+}
+
+func adminAddNotice(w http.ResponseWriter, r *http.Request, userID int) {
+	var n Notice
+	if readJSON(r, &n) != nil || n.Title == "" {
+		sendError(w, 400, "Title is required")
+		return
+	}
+	_, err := db.Exec("INSERT INTO notices (title, body, important) VALUES ($1, $2, $3)", n.Title, n.Body, n.Important)
+	if err != nil {
+		sendError(w, 500, "Could not add notice")
+		return
+	}
+	sendJSON(w, 201, map[string]string{"message": "Notice published"})
+}
+
+func adminAddActivity(w http.ResponseWriter, r *http.Request, userID int) {
+	var a Activity
+	if readJSON(r, &a) != nil || a.Title == "" || a.Category == "" {
+		sendError(w, 400, "Title and category are required")
+		return
+	}
+	_, err := db.Exec("INSERT INTO activities (title, category, description, schedule) VALUES ($1, $2, $3, $4)",
+		a.Title, a.Category, a.Description, a.Schedule)
+	if err != nil {
+		sendError(w, 500, "Could not add activity")
+		return
+	}
+	sendJSON(w, 201, map[string]string{"message": "Activity added"})
+}
+
+// deleteRow makes a delete handler for one table, for example DELETE /api/admin/teachers/5.
+// The table name always comes from main.go, never from the user, so it is safe.
+func deleteRow(table string) protectedHandler {
+	return func(w http.ResponseWriter, r *http.Request, userID int) {
+		id, err := strconv.Atoi(r.PathValue("id"))
+		if err != nil {
+			sendError(w, 400, "Invalid id")
+			return
 		}
+		db.Exec("DELETE FROM "+table+" WHERE id = $1", id)
+		sendJSON(w, 200, map[string]string{"message": "Deleted"})
 	}
-	if values[0] == nil {
-		return nil, fmt.Errorf("%s is required", columns[0])
-	}
-	return values, nil
-}
-
-// POST /api/admin/{table}
-func addRow(w http.ResponseWriter, r *http.Request, adminID int) {
-	table := r.PathValue("table")
-	columns, ok := adminTables[table]
-	if !ok {
-		sendError(w, 404, "Unknown table")
-		return
-	}
-	values, err := formValues(r, columns)
-	if err != nil {
-		sendError(w, 400, err.Error())
-		return
-	}
-	placeholders := []string{}
-	for i := range columns {
-		placeholders = append(placeholders, fmt.Sprintf("$%d", i+1))
-	}
-	query := "INSERT INTO " + table + " (" + strings.Join(columns, ", ") + ") VALUES (" + strings.Join(placeholders, ", ") + ")"
-	if _, err := db.Exec(query, values...); err != nil {
-		sendError(w, 400, "Could not save: "+err.Error())
-		return
-	}
-	sendJSON(w, 201, map[string]string{"message": "Saved"})
-}
-
-// PUT /api/admin/{table}/{id}
-func updateRow(w http.ResponseWriter, r *http.Request, adminID int) {
-	table := r.PathValue("table")
-	columns, ok := adminTables[table]
-	if !ok {
-		sendError(w, 404, "Unknown table")
-		return
-	}
-	values, err := formValues(r, columns)
-	if err != nil {
-		sendError(w, 400, err.Error())
-		return
-	}
-	sets := []string{}
-	for i, col := range columns {
-		sets = append(sets, fmt.Sprintf("%s = $%d", col, i+1))
-	}
-	values = append(values, getID(r))
-	query := fmt.Sprintf("UPDATE %s SET %s WHERE id = $%d", table, strings.Join(sets, ", "), len(values))
-	if _, err := db.Exec(query, values...); err != nil {
-		sendError(w, 400, "Could not update: "+err.Error())
-		return
-	}
-	sendJSON(w, 200, map[string]string{"message": "Updated"})
-}
-
-// DELETE /api/admin/{table}/{id}
-func deleteRow(w http.ResponseWriter, r *http.Request, adminID int) {
-	table := r.PathValue("table")
-	if _, ok := adminTables[table]; !ok {
-		sendError(w, 404, "Unknown table")
-		return
-	}
-	db.Exec("DELETE FROM "+table+" WHERE id = $1", getID(r))
-	sendJSON(w, 200, map[string]string{"message": "Deleted"})
-}
-
-// PUT /api/admin/teachers/{id}/password - admin sets a teacher's login password
-func setTeacherPassword(w http.ResponseWriter, r *http.Request, adminID int) {
-	var body struct {
-		Password string `json:"password"`
-	}
-	readJSON(r, &body)
-	if len(body.Password) < 6 {
-		sendError(w, 400, "Password must be at least 6 characters")
-		return
-	}
-	db.Exec("UPDATE teachers SET password_hash = $1 WHERE id = $2", hashPassword(body.Password), getID(r))
-	sendJSON(w, 200, map[string]string{"message": "Password set"})
-}
-
-// GET /api/admin/dashboard - numbers for the dashboard cards
-func adminDashboard(w http.ResponseWriter, r *http.Request, adminID int) {
-	counts := map[string]int{}
-	queries := map[string]string{
-		"visitors":   "SELECT COUNT(*) FROM visits",
-		"teachers":   "SELECT COUNT(*) FROM teachers",
-		"students":   "SELECT COUNT(*) FROM students",
-		"notices":    "SELECT COUNT(*) FROM notices",
-		"events":     "SELECT COUNT(*) FROM events",
-		"alumni":     "SELECT COUNT(*) FROM alumni",
-		"pending":    "SELECT COUNT(*) FROM admissions WHERE status = 'pending'",
-		"admissions": "SELECT COUNT(*) FROM admissions",
-	}
-	for name, q := range queries {
-		var n int
-		db.QueryRow(q).Scan(&n)
-		counts[name] = n
-	}
-	sendJSON(w, 200, counts)
-}
-
-// PUT /api/admin/school
-func updateSchool(w http.ResponseWriter, r *http.Request, adminID int) {
-	var s map[string]string
-	readJSON(r, &s)
-	if s["name"] == "" {
-		sendError(w, 400, "School name is required")
-		return
-	}
-	_, err := db.Exec(`UPDATE school_info SET name=$1, address=$2, phone=$3, email=$4, about=$5, history=$6,
-		mission=$7, vision=$8, principal_name=$9, principal_message=$10, admission_info=$11,
-		motto=$12, facebook=$13, philosophy=$14, campus_info=$15 WHERE id = 1`,
-		s["name"], s["address"], s["phone"], s["email"], s["about"], s["history"],
-		s["mission"], s["vision"], s["principal_name"], s["principal_message"], s["admission_info"],
-		s["motto"], s["facebook"], s["philosophy"], s["campus_info"])
-	if err != nil {
-		sendError(w, 500, err.Error())
-		return
-	}
-	sendJSON(w, 200, map[string]string{"message": "School information updated"})
-}
-
-func listAdmissions(w http.ResponseWriter, r *http.Request, adminID int) {
-	queryList(w, "SELECT * FROM admissions ORDER BY created_at DESC")
-}
-
-// PUT /api/admin/admissions/{id}  body: {"status": "accepted"}
-func updateAdmission(w http.ResponseWriter, r *http.Request, adminID int) {
-	var body struct {
-		Status string `json:"status"`
-	}
-	readJSON(r, &body)
-	if body.Status != "pending" && body.Status != "accepted" && body.Status != "rejected" {
-		sendError(w, 400, "Status must be pending, accepted or rejected")
-		return
-	}
-	db.Exec("UPDATE admissions SET status = $1 WHERE id = $2", body.Status, getID(r))
-	sendJSON(w, 200, map[string]string{"message": "Status updated"})
-}
-
-func deleteAdmission(w http.ResponseWriter, r *http.Request, adminID int) {
-	db.Exec("DELETE FROM admissions WHERE id = $1", getID(r))
-	sendJSON(w, 200, map[string]string{"message": "Deleted"})
-}
-
-// POST /api/upload - saves an image or PDF in the uploads folder (admin or teacher only)
-func uploadFile(w http.ResponseWriter, r *http.Request) {
-	role, _ := currentUser(r)
-	if role != "admin" && role != "teacher" {
-		sendError(w, 401, "Please log in")
-		return
-	}
-	r.Body = http.MaxBytesReader(w, r.Body, 5<<20) // 5 MB limit
-	file, _, err := r.FormFile("file")
-	if err != nil {
-		sendError(w, 400, "No file or file is bigger than 5 MB")
-		return
-	}
-	defer file.Close()
-
-	// check the real file type from the first bytes, not from the file name
-	start := make([]byte, 512)
-	n, _ := file.Read(start)
-	extensions := map[string]string{"image/jpeg": ".jpg", "image/png": ".png", "application/pdf": ".pdf"}
-	ext, ok := extensions[http.DetectContentType(start[:n])]
-	if !ok {
-		sendError(w, 400, "Only JPG, PNG and PDF files are allowed")
-		return
-	}
-
-	random := make([]byte, 8)
-	rand.Read(random)
-	name := hex.EncodeToString(random) + ext
-	out, err := os.Create("uploads/" + name)
-	if err != nil {
-		sendError(w, 500, "Could not save file")
-		return
-	}
-	defer out.Close()
-	out.Write(start[:n])
-	io.Copy(out, file)
-
-	sendJSON(w, 201, map[string]string{"url": "/uploads/" + name})
 }
