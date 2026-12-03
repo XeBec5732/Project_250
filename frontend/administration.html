@@ -3,43 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Administration — St. Joseph's High School, Khulna</title>
-  <meta name="description" content="Headteacher, assistant headteacher, administrative officers, office staff and managing committee of St. Joseph's High School, Khulna.">
-  <link rel="icon" href="assets/logo/logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <title>Administration - St. Joseph's High School, Khulna</title>
+  <link rel="icon" href="images/logo.svg">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="administration">
-  <div id="site-header"></div>
+<body class="public">
 
-  <main id="main">
-    <section class="page-banner">
-      <div class="container">
-        <div class="breadcrumb"><a href="index.html">Home</a> / Administration</div>
-        <h1 id="page-title">Administration</h1>
-        <p id="page-lead">The people who lead and run the school, and the managing committee that oversees it.</p>
+  <div class="page-title">
+    <div class="container">
+      <h1>Administration</h1>
+      <p>Headmaster, office staff and the managing committee.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container">
+      <h2>Organisation Structure</h2>
+      <div class="card center" style="max-width:700px;margin:auto">
+        <p><b>Managing Committee</b></p>↓
+        <p><b>Headmaster</b></p>↓
+        <p><b>Assistant Headmaster</b></p>↓
+        <p><b>Teachers</b> &nbsp; | &nbsp; <b>Office Staff</b></p>
       </div>
-    </section>
-    <section class="section">
-      <div class="container">
-        <div class="section-head"><div><span class="kicker">Structure</span><h2>Organisational structure</h2></div></div>
-        <div id="org-chart"><p class="loading">Loading…</p></div>
-      </div>
-    </section>
-    <section class="section section-alt">
-      <div class="container" id="admin-groups"></div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <div id="site-footer"></div>
+  <section class="white">
+    <div class="container">
+      <h2>School Leadership</h2>
+      <div id="head" class="grid"></div>
+      <h2 style="margin-top:30px">Office Staff</h2>
+      <div id="office" class="grid"></div>
+      <h2 style="margin-top:30px">Managing Committee</h2>
+      <div id="committee" class="grid"></div>
+      <p class="muted">Names are test data until the school confirms them.</p>
+    </div>
+  </section>
 
-  <script src="js/api.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/visitor.js"></script>
-  <script src="js/components.js"></script>
-  <script src="js/administration.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    async function loadStaff() {
+      const staff = await api("GET", "/api/staff");
+      for (const group of ["head", "office", "committee"]) {
+        document.getElementById(group).innerHTML = staff.filter(s => s.category === group).map(s => `
+          <div class="card center">
+            <div class="avatar">${initials(s.name)}</div>
+            <h3>${safe(s.name)}</h3>
+            <p style="color:var(--red)">${safe(s.designation)}</p>
+            <p class="muted">${safe(s.description)}</p>
+          </div>`).join("");
+      }
+    }
+    loadStaff();
+  </script>
 </body>
 </html>

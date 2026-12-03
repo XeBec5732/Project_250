@@ -4,186 +4,203 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>St. Joseph's High School, Khulna</title>
-  <meta name="description" content="St. Joseph's High School, Ahsan Ahmad Road, Khulna — a Bengali-medium high school founded in 1940. Notices, admission, teachers, sports and activities.">
-  <link rel="icon" href="assets/logo/logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" href="images/logo.svg">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="home">
-  <div id="site-header"></div>
+<body class="public">
 
-  <main id="main">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="hero-media"><img id="hero-image" src="assets/images/hero-campus.svg" alt=""></div>
-      <div class="container">
-        <div class="hero-content">
-          <span class="hero-kicker">Ahsan Ahmad Road · Khulna</span>
-          <h1 id="hero-title">A school of learning and character in the heart of Khulna since 1940</h1>
-          <p class="lead" id="hero-lead">Welcome to St. Joseph's High School.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="admission.html">Admission information</a>
-            <a class="btn btn-ghost-light" href="notices.html">Latest notices</a>
-          </div>
-        </div>
-      </div>
-      <div class="hero-badge" aria-hidden="true"><div><b id="badge-years">86</b><span>Years of<br>learning</span></div></div>
-    </section>
-
-    <!-- Quick links -->
-    <div class="container quick-links">
-      <nav class="quick-grid" aria-label="Quick access">
-        <a href="notices.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><span class="qt"><strong>Notice Board</strong><span>Exams, holidays & announcements</span></span></a>
-        <a href="admission.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 14l2 2 4-4"/></svg></span><span class="qt"><strong>Admission</strong><span>Procedure & inquiry form</span></span></a>
-        <a href="login.html?role=student"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span class="qt"><strong>Check Results</strong><span>Student portal login</span></span></a>
-        <a href="teachers.html"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3.1a4 4 0 0 1 0 7.8M22 21v-2a4 4 0 0 0-3-3.9"/></svg></span><span class="qt"><strong>Our Teachers</strong><span>Faculty directory</span></span></a>
-      </nav>
+  <!-- Hero -->
+  <div class="hero">
+    <div class="container">
+      <p style="color:var(--gold);letter-spacing:2px">AHSAN AHMAD ROAD · KHULNA</p>
+      <h1>Welcome to St. Joseph's High School</h1>
+      <p id="hero-text">A school of learning and character in the heart of Khulna since 1940.</p>
+      <a class="btn" href="admission.html">Admission</a>
+      <a class="btn btn-white" href="notices.html">Latest Notices</a>
     </div>
+  </div>
 
-    <!-- Welcome + principal -->
-    <section class="section">
-      <div class="container intro-grid">
-        <div>
-          <span class="kicker">Welcome</span>
-          <h2 id="welcome-heading">Welcome to St. Joseph's High School</h2>
-          <div class="prose" id="intro-text"><p class="loading">Loading…</p></div>
-          <div class="stat-row">
-            <div class="stat"><b id="stat-founded">1940</b><span>Founded</span></div>
-            <div class="stat"><b id="stat-years">—</b><span>Years of service</span></div>
-            <div class="stat"><b id="stat-teachers">—</b><span>Teachers listed</span></div>
-          </div>
-          <p style="margin-top:1.5rem"><a class="btn btn-outline" href="about.html">Read our history</a></p>
-        </div>
-        <aside class="principal-card" aria-labelledby="principal-heading">
-          <span class="kicker">From the Headteacher</span>
-          <h3 id="principal-heading" class="visually-hidden">Headteacher's message</h3>
-          <div class="principal-head" id="principal-head"></div>
-          <div id="principal-message"><p class="loading">Loading…</p></div>
-        </aside>
+  <!-- Quick links -->
+  <div class="container">
+    <div class="quick">
+      <a href="notices.html"><span>📢</span><b>Notice Board</b><br><small class="muted">Exams, holidays, events</small></a>
+      <a href="admission.html"><span>📝</span><b>Admission</b><br><small class="muted">Inquiry form</small></a>
+      <a href="login.html"><span>🎓</span><b>Check Result</b><br><small class="muted">Student login</small></a>
+      <a href="teachers.html"><span>👩‍🏫</span><b>Teachers</b><br><small class="muted">Teacher directory</small></a>
+    </div>
+  </div>
+
+  <!-- Introduction + headmaster's message -->
+  <section>
+    <div class="container two-cols">
+      <div>
+        <h2>About Our School</h2>
+        <p id="about-text">Loading...</p>
+        <a class="btn btn-blue" href="about.html">Read our history</a>
       </div>
-    </section>
-
-    <!-- School in numbers -->
-    <section class="stats-band">
-      <div class="container stats-grid">
-        <div>
-          <span class="kicker">School in numbers</span>
-          <h2>A growing community of learners</h2>
-          <div class="big-stats">
-            <div class="big-stat"><b data-stat="students">0</b><span>Students this session</span></div>
-            <div class="big-stat"><b data-stat="teachers">0</b><span>Teachers</span></div>
-            <div class="big-stat"><b data-stat="years">0</b><span>Years since 1940</span></div>
-            <div class="big-stat"><b data-stat="alumni">0</b><span>Alumni featured</span></div>
-          </div>
-        </div>
-        <div class="chart-card">
-          <h3>Students by class <span class="card-meta" id="stats-session"></span></h3>
-          <div id="class-chart"><p class="loading">Loading…</p></div>
-        </div>
+      <div class="card">
+        <h3>Message from the Headmaster</h3>
+        <p><b id="principal-name"></b></p>
+        <p id="principal-message"></p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Notices + events -->
-    <section class="section section-alt">
-      <div class="container grid grid-2" style="gap:3rem">
-        <div>
-          <div class="section-head"><div><span class="kicker">Notice Board</span><h2>Latest notices</h2></div><a class="more" href="notices.html">All notices →</a></div>
-          <ul class="notice-list" id="home-notices"><li class="loading">Loading…</li></ul>
-        </div>
-        <div>
-          <div class="section-head"><div><span class="kicker">Campus life</span><h2>Recent events</h2></div><a class="more" href="activities.html">All activities →</a></div>
-          <div class="grid events-compact" id="home-events"><p class="loading">Loading…</p></div>
-        </div>
+  <!-- School in numbers + chart -->
+  <section class="numbers">
+    <div class="container">
+      <h2>School in Numbers</h2>
+      <div class="number-boxes">
+        <div><b id="count-students">0</b>Students</div>
+        <div><b id="count-teachers">0</b>Teachers</div>
+        <div><b id="count-years">0</b>Years since 1940</div>
+        <div><b id="visitor-count-big">0</b>Total Visitors</div>
       </div>
-    </section>
-
-    <!-- Featured teachers -->
-    <section class="section">
-      <div class="container">
-        <div class="section-head"><div><span class="kicker">Faculty</span><h2>Featured teachers</h2></div><a class="more" href="teachers.html">Teacher directory →</a></div>
-        <div class="grid grid-4" id="home-teachers"><p class="loading">Loading…</p></div>
+      <div class="chart-box">
+        <h3>Students in each class</h3>
+        <div id="class-chart"></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Sports & co-curricular highlights -->
-    <section class="section section-alt">
-      <div class="container">
-        <div class="section-head"><div><span class="kicker">Beyond the classroom</span><h2>Sports & co-curricular highlights</h2></div><a class="more" href="sports.html">Sports →</a></div>
-        <div class="grid grid-3" id="home-highlights"><p class="loading">Loading…</p></div>
+  <!-- Notices and recent events -->
+  <section class="white">
+    <div class="container two-cols">
+      <div>
+        <h2>Latest Notices</h2>
+        <div id="notices"></div>
+        <a href="notices.html">See all notices →</a>
       </div>
-    </section>
-
-    <!-- Achievements -->
-    <section class="section">
-      <div class="container">
-        <div class="section-head"><div><span class="kicker">Pride of St. Joseph's</span><h2>Student achievements</h2></div></div>
-        <div class="grid grid-2" id="home-achievements"><p class="loading">Loading…</p></div>
+      <div>
+        <h2>Recent Events</h2>
+        <div id="events" class="grid"></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Alumni -->
-    <section class="section section-alt" id="alumni">
-      <div class="container">
-        <div class="section-head"><div><span class="kicker">Alumni</span><h2>Our proud alumni</h2></div>
-          <div class="track-nav"><button type="button" data-scroll="-1" aria-label="Previous alumni">←</button><button type="button" data-scroll="1" aria-label="Next alumni">→</button></div></div>
-        <div class="alumni-track" id="home-alumni"><p class="loading">Loading…</p></div>
+  <!-- Featured teachers -->
+  <section>
+    <div class="container">
+      <h2>Our Teachers</h2>
+      <div id="teachers" class="grid"></div>
+      <p><a href="teachers.html">See all teachers →</a></p>
+    </div>
+  </section>
+
+  <!-- Sports and activities -->
+  <section class="white">
+    <div class="container">
+      <h2>Sports & Co-curricular Highlights</h2>
+      <div id="highlights" class="grid"></div>
+    </div>
+  </section>
+
+  <!-- Achievements -->
+  <section>
+    <div class="container">
+      <h2>Student Achievements</h2>
+      <div id="achievements" class="grid"></div>
+    </div>
+  </section>
+
+  <!-- Alumni -->
+  <section class="white">
+    <div class="container">
+      <h2>Our Alumni</h2>
+      <p class="muted">Former students of St. Joseph's. Scroll sideways to see more →</p>
+      <div id="alumni" class="alumni-list"></div>
+    </div>
+  </section>
+
+  <!-- Facilities -->
+  <section>
+    <div class="container">
+      <h2>School Facilities</h2>
+      <div class="grid">
+        <div class="card"><img class="cover" src="images/campus.svg" alt=""><h3>Academic Building</h3><p class="muted">Classrooms for all classes.</p></div>
+        <div class="card"><img class="cover" src="images/cultural.svg" alt=""><h3>Auditorium</h3><p class="muted">Assemblies, cultural programmes and prize giving.</p></div>
+        <div class="card"><img class="cover" src="images/shaheed-minar.svg" alt=""><h3>Shaheed Minar</h3><p class="muted">Students pay tribute here on 21 February.</p></div>
+        <div class="card"><img class="cover" src="images/science-fair.svg" alt=""><h3>Science Lab & Library</h3><p class="muted">Practical classes and reading room (to be confirmed).</p></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Portals -->
-    <section class="section">
-      <div class="container">
-        <div class="section-head"><div><span class="kicker">Online services</span><h2>Portals for students, teachers & staff</h2></div></div>
-        <div class="portal-cta">
-          <a href="login.html?role=student"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><span><strong>Student portal</strong><span>View your profile, results, previous results and achievements</span></span></a>
-          <a href="login.html?role=teacher"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg></span><span><strong>Teacher portal</strong><span>Manage student records, enter or upload marks, publish results</span></span></a>
-          <a href="login.html?role=admin"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span><strong>Administration</strong><span>Website content, teachers, notices and admissions</span></span></a>
-        </div>
+  <!-- Contact -->
+  <section class="white">
+    <div class="container two-cols">
+      <div>
+        <h2>Contact Us</h2>
+        <p><b>Address:</b> <span id="address"></span></p>
+        <p><b>Phone:</b> <span id="phone"></span></p>
+        <p><b>Email:</b> <span id="email"></span></p>
+        <p id="facebook"></p>
+        <a class="btn" href="admission.html">Send an inquiry</a>
       </div>
-    </section>
+      <img src="images/campus.svg" alt="School drawing" style="border-radius:8px">
+    </div>
+  </section>
 
-    <!-- Facilities -->
-    <section class="section section-alt">
-      <div class="container">
-        <div class="section-head"><div><span class="kicker">Campus</span><h2>School facilities</h2></div><a class="more" href="about.html#facilities">More about the campus →</a></div>
-        <div class="grid grid-3" id="home-facilities"><p class="loading">Loading…</p></div>
-      </div>
-    </section>
+  <script src="js/app.js"></script>
+  <script>
+    async function loadHomePage() {
+      // school information
+      const school = await api("GET", "/api/school");
+      document.getElementById("about-text").textContent = school.about;
+      document.getElementById("principal-name").textContent = school.principal_name;
+      document.getElementById("principal-message").textContent = school.principal_message;
+      document.getElementById("address").textContent = school.address;
+      document.getElementById("phone").textContent = school.phone;
+      document.getElementById("email").textContent = school.email;
+      if (school.facebook) {
+        document.getElementById("facebook").innerHTML = `<a href="${safe(school.facebook)}" target="_blank">Facebook page</a>`;
+      }
 
-    <!-- Visitor counter -->
-    <section class="visitor-band" aria-live="polite">
-      <div class="container">
-        <div>
-          <div class="visitor-count">Total Visitors: <b data-visitors-total>…</b></div>
-          <div class="visitor-sub"><span data-visitors-unique>…</span> unique visitors · <span data-visitors-today>…</span> visits today</div>
-        </div>
-        <a class="btn btn-light" href="admission.html">Apply / Inquire</a>
-      </div>
-    </section>
+      // numbers and chart
+      const stats = await api("GET", "/api/stats");
+      document.getElementById("count-students").textContent = stats.students;
+      document.getElementById("count-teachers").textContent = stats.teachers;
+      document.getElementById("count-years").textContent = new Date().getFullYear() - 1940;
+      barChart(document.getElementById("class-chart"),
+        stats.classes.map(c => ({ label: "Class " + c.class, value: c.students })));
 
-    <!-- Contact -->
-    <section class="section" id="contact">
-      <div class="container grid grid-2" style="gap:3rem;align-items:start">
-        <div>
-          <span class="kicker">Contact</span>
-          <h2>Visit or contact us</h2>
-          <ul class="check-list" id="contact-list"></ul>
-        </div>
-        <div id="map-holder"></div>
-      </div>
-    </section>
-  </main>
+      // latest 4 notices
+      const notices = await api("GET", "/api/notices");
+      document.getElementById("notices").innerHTML = notices.slice(0, 4).map(n => `
+        <div class="notice ${n.important ? "important" : ""}" onclick="location.href='notices.html'">
+          <div class="date"><b>${new Date(n.created_at).getDate()}</b>${new Date(n.created_at).toLocaleString("en", { month: "short" })}</div>
+          <div><b>${safe(n.title)}</b><br><span class="tag">${safe(n.category)}</span></div>
+        </div>`).join("");
 
-  <div id="site-footer"></div>
+      // events
+      const events = await api("GET", "/api/events");
+      document.getElementById("events").innerHTML = events.slice(0, 2).map(e => `
+        <div class="card"><img class="cover" src="${safe(e.image || "images/campus.svg")}" alt="">
+          <h3>${safe(e.title)}</h3><p class="muted">${formatDate(e.event_date)}</p></div>`).join("");
+      document.getElementById("highlights").innerHTML = events.filter(e => e.image).slice(0, 6).map(e => `
+        <div class="card"><img class="cover" src="${safe(e.image)}" alt="">
+          <span class="tag">${e.type === "sports" ? "Sports" : "Activity"}</span>
+          <h3>${safe(e.title)}</h3><p class="muted">${safe(e.description)}</p></div>`).join("");
 
-  <script src="js/api.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/visitor.js"></script>
-  <script src="js/charts.js"></script>
-  <script src="js/components.js"></script>
-  <script src="js/home.js"></script>
+      // first 4 teachers
+      const teachers = await api("GET", "/api/teachers");
+      document.getElementById("teachers").innerHTML = teachers.slice(0, 4).map(t => `
+        <div class="card center"><div class="avatar">${initials(t.name)}</div>
+          <h3>${safe(t.name)}</h3><p class="muted">${safe(t.designation)}<br>${safe(t.subject)}</p></div>`).join("");
+
+      // achievements
+      const achievements = await api("GET", "/api/achievements");
+      document.getElementById("achievements").innerHTML = achievements.map(a => `
+        <div class="card">🏅 <b>${safe(a.title)}</b><p class="muted">${safe(a.student_name)}, Class ${a.class} · ${a.year}</p></div>`).join("");
+
+      // alumni
+      const alumni = await api("GET", "/api/alumni");
+      document.getElementById("alumni").innerHTML = alumni.map(a => `
+        <div class="card center"><div class="avatar">${initials(a.name)}</div>
+          <h3>${safe(a.name)}</h3>
+          <p class="muted">${safe(a.profession)}${a.batch ? "<br>SSC batch " + a.batch : ""}</p>
+          ${a.quote ? `<p><i>"${safe(a.quote)}"</i></p>` : ""}</div>`).join("");
+    }
+    loadHomePage();
+  </script>
 </body>
 </html>

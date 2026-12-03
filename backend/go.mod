@@ -1,4 +1,4 @@
-module github.com/stjoseph-khulna/school-website/backend
+module school-website
 
 go 1.22
 

@@ -3,54 +3,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sports Activities — St. Joseph's High School, Khulna</title>
-  <meta name="description" content="Sports events, facilities and student sports achievements at St. Joseph's High School, Khulna.">
-  <link rel="icon" href="assets/logo/logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <title>Sports Activities - St. Joseph's High School, Khulna</title>
+  <link rel="icon" href="images/logo.svg">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="sports">
-  <div id="site-header"></div>
+<body class="public">
 
-  <main id="main">
-    <section class="page-banner">
-      <div class="container">
-        <div class="breadcrumb"><a href="index.html">Home</a> / Sports</div>
-        <h1 id="page-title">Sports Activities</h1>
-        <p id="page-lead">Annual sports, inter-school tournaments and the students who make the school proud on the field.</p>
-      </div>
-    </section>
-    <section class="section" data-events="sports" data-filter-field="sport">
-      <div class="container">
-        <div class="section-head"><div><span class="kicker">Events</span><h2>Sports events</h2></div></div>
-        <div class="toolbar"><div class="chip-group" id="event-filters" role="group" aria-label="Filter by sport"></div></div>
-        <div class="grid grid-3" id="event-grid"><p class="loading">Loading…</p></div>
-        <div class="pagination" id="event-pager"></div>
-      </div>
-    </section>
-    <section class="section section-alt">
-      <div class="container">
-        <div class="section-head"><div><span class="kicker">Achievements</span><h2>Sports achievements</h2></div></div>
-        <div class="grid grid-2" id="achievement-grid" data-categories="sports"><p class="loading">Loading…</p></div>
-      </div>
-    </section>
-    <section class="section">
-      <div class="container">
-        <div class="section-head"><div><span class="kicker">Facilities</span><h2>Where we play</h2></div></div>
-        <div class="grid grid-3" id="facility-grid" data-match="play|ground|sport|gym"><p class="loading">Loading…</p></div>
-      </div>
-    </section>
-  </main>
+  <div class="page-title">
+    <div class="container">
+      <h1>Sports Activities</h1>
+      <p>Annual sports, cricket, football, volleyball, badminton and athletics.</p>
+    </div>
+  </div>
 
-  <div id="site-footer"></div>
+  <section>
+    <div class="container">
+      <h2>Sports Events</h2>
+      <div id="categories" style="margin-bottom:20px"></div>
+      <div id="event-list" class="grid"></div>
+    </div>
+  </section>
 
-  <script src="js/api.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/visitor.js"></script>
-  <script src="js/components.js"></script>
-  <script src="js/events.js"></script>
+  <section class="white">
+    <div class="container two-cols">
+      <div>
+        <h2>Sports Facilities</h2>
+        <ul>
+          <li>School playground for cricket, football and athletics</li>
+          <li>Indoor games (badminton, table tennis, chess) in the auditorium</li>
+          <li>Annual Sports Day every year with prizes for winners</li>
+          <li>Inter-house and inter-school tournaments</li>
+        </ul>
+        <p class="muted">Facility list is a sample and should be confirmed by the school.</p>
+      </div>
+      <div>
+        <h2>Sports Achievements</h2>
+        <div id="achievements" class="grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/app.js"></script>
+  <script>
+    const TYPE = "sports";
+    let allEvents = [];
+
+    function showEvents(category) {
+      const list = allEvents.filter(e => category === "" || e.category === category);
+      document.getElementById("event-list").innerHTML = list.map(e => `
+        <div class="card">
+          <img class="cover" src="${safe(e.image || "images/campus.svg")}" alt="">
+          <span class="tag">${safe(e.category)}</span>
+          <h3>${safe(e.title)}</h3>
+          <p class="muted">${formatDate(e.event_date)}</p>
+          <p>${safe(e.description)}</p>
+        </div>`).join("") || "<p>No events yet.</p>";
+    }
+
+    async function loadPage() {
+      allEvents = await api("GET", "/api/events?type=" + TYPE);
+
+      // category buttons
+      const categories = [...new Set(allEvents.map(e => e.category))];
+      document.getElementById("categories").innerHTML =
+        `<button class="btn btn-small btn-blue" onclick="showEvents('')">All</button> ` +
+        categories.map(c => `<button class="btn btn-small btn-gray" onclick="showEvents('${safe(c)}')">${safe(c)}</button>`).join(" ");
+      showEvents("");
+
+      const achievements = await api("GET", "/api/achievements?category=sports");
+      document.getElementById("achievements").innerHTML = achievements.map(a => `
+        <div class="card">🏅 <b>${safe(a.title)}</b><p class="muted">${safe(a.student_name)}, Class ${a.class} · ${a.year}</p></div>`).join("")
+        || "<p>No achievements added yet.</p>";
+    }
+    loadPage();
+  </script>
 </body>
 </html>

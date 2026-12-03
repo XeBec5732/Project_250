@@ -3,51 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Co-curricular Activities — St. Joseph's High School, Khulna</title>
-  <meta name="description" content="Debates, science fairs, cultural programmes, quizzes, tours and national celebrations at St. Joseph's High School, Khulna.">
-  <link rel="icon" href="assets/logo/logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <title>Co-curricular Activities - St. Joseph's High School, Khulna</title>
+  <link rel="icon" href="images/logo.svg">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="activities">
-  <div id="site-header"></div>
+<body class="public">
 
-  <main id="main">
-    <section class="page-banner">
-      <div class="container">
-        <div class="breadcrumb"><a href="index.html">Home</a> / Co-curricular</div>
-        <h1 id="page-title">Co-curricular Activities</h1>
-        <p id="page-lead">Debates, science fairs, cultural programmes, Scouts and celebrations that shape well-rounded students.</p>
-      </div>
-    </section>
-    <section class="section" data-events="activities" data-filter-field="category">
-      <div class="container">
-        <div class="toolbar">
-          <div class="search"><label class="visually-hidden" for="event-search">Search activities</label>
-            <input id="event-search" type="search" placeholder="Search activities…" autocomplete="off"></div>
-        </div>
-        <div class="toolbar"><div class="chip-group" id="event-filters" role="group" aria-label="Filter by category"></div></div>
-        <div class="grid grid-3" id="event-grid"><p class="loading">Loading…</p></div>
-        <div class="pagination" id="event-pager"></div>
-      </div>
-    </section>
-    <section class="section section-alt">
-      <div class="container">
-        <div class="section-head"><div><span class="kicker">Achievements</span><h2>Olympiad & co-curricular achievements</h2></div></div>
-        <div class="grid grid-2" id="achievement-grid" data-categories="olympiad,co_curricular"><p class="loading">Loading…</p></div>
-      </div>
-    </section>
-  </main>
+  <div class="page-title">
+    <div class="container">
+      <h1>Co-curricular Activities</h1>
+      <p>Debates, science fairs, cultural programmes, quizzes, tours and national days.</p>
+    </div>
+  </div>
 
-  <div id="site-footer"></div>
+  <section>
+    <div class="container">
+      <h2>Activities</h2>
+      <div id="categories" style="margin-bottom:20px"></div>
+      <div id="event-list" class="grid"></div>
+    </div>
+  </section>
 
-  <script src="js/api.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/visitor.js"></script>
-  <script src="js/components.js"></script>
-  <script src="js/events.js"></script>
+  <section class="white">
+    <div class="container">
+      <h2>Olympiad & Cultural Achievements</h2>
+      <div id="achievements" class="grid"></div>
+    </div>
+  </section>
+
+  <script src="js/app.js"></script>
+  <script>
+    const TYPE = "activity";
+    let allEvents = [];
+
+    function showEvents(category) {
+      const list = allEvents.filter(e => category === "" || e.category === category);
+      document.getElementById("event-list").innerHTML = list.map(e => `
+        <div class="card">
+          <img class="cover" src="${safe(e.image || "images/campus.svg")}" alt="">
+          <span class="tag">${safe(e.category)}</span>
+          <h3>${safe(e.title)}</h3>
+          <p class="muted">${formatDate(e.event_date)}</p>
+          <p>${safe(e.description)}</p>
+        </div>`).join("") || "<p>No events yet.</p>";
+    }
+
+    async function loadPage() {
+      allEvents = await api("GET", "/api/events?type=" + TYPE);
+
+      // category buttons
+      const categories = [...new Set(allEvents.map(e => e.category))];
+      document.getElementById("categories").innerHTML =
+        `<button class="btn btn-small btn-blue" onclick="showEvents('')">All</button> ` +
+        categories.map(c => `<button class="btn btn-small btn-gray" onclick="showEvents('${safe(c)}')">${safe(c)}</button>`).join(" ");
+      showEvents("");
+
+      const achievements = (await api("GET", "/api/achievements")).filter(a => a.category !== "sports");
+      document.getElementById("achievements").innerHTML = achievements.map(a => `
+        <div class="card">🏅 <b>${safe(a.title)}</b><p class="muted">${safe(a.student_name)}, Class ${a.class} · ${a.year}</p></div>`).join("")
+        || "<p>No achievements added yet.</p>";
+    }
+    loadPage();
+  </script>
 </body>
 </html>

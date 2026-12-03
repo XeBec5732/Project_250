@@ -1,20 +1,6 @@
-# secrets
 .env
-*.env.local
-
-# Go build output
 backend/server
-backend/school-server
-*.exe
-/bin/
-
-# uploaded files (kept in a Docker volume / local folder)
+backend/server.exe
 backend/uploads/
-uploads/
-
-# editors / OS
 .vscode/
-.idea/
 .DS_Store
-Thumbs.db
-*.log

@@ -3,76 +3,116 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admission — St. Joseph's High School, Khulna</title>
-  <meta name="description" content="Admission information and online inquiry form for St. Joseph's High School, Khulna.">
-  <link rel="icon" href="assets/logo/logo.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <title>Admission - St. Joseph's High School, Khulna</title>
+  <link rel="icon" href="images/logo.svg">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body data-page="admission">
-  <div id="site-header"></div>
+<body class="public">
 
-  <main id="main">
-    <section class="page-banner">
-      <div class="container">
-        <div class="breadcrumb"><a href="index.html">Home</a> / Admission</div>
-        <h1 id="page-title">Admission</h1>
-        <p id="page-lead">How to apply, what to bring and how to reach us. Official dates and fees are announced only on the Notice Board.</p>
+  <div class="page-title">
+    <div class="container">
+      <h1>Admission</h1>
+      <p>Admission information and online inquiry form.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container two-cols">
+      <div>
+        <h2>Admission Information</h2>
+        <p id="admission-info"></p>
+
+        <h3>Who can apply</h3>
+        <ul>
+          <li>Students for Class 3 to Class 9 (seats depend on the class)</li>
+          <li>Age limit and other rules are given in the admission notice</li>
+        </ul>
+
+        <h3>How to apply</h3>
+        <ol>
+          <li>Read the admission notice on the Notice Board</li>
+          <li>Fill in the online inquiry form or collect the form from the office</li>
+          <li>Sit for the admission test (if there is one)</li>
+          <li>Complete admission with the documents</li>
+        </ol>
+
+        <h3>Documents needed</h3>
+        <ul>
+          <li>Birth registration certificate</li>
+          <li>Two passport size photos</li>
+          <li>Last school result / transfer certificate</li>
+          <li>Guardian's NID copy</li>
+        </ul>
+
+        <h3>Important dates</h3>
+        <p>Dates and fees are announced only by the school office on the <a href="notices.html">Notice Board</a>.</p>
+        <div id="admission-notices"></div>
+
+        <h3>Frequently Asked Questions</h3>
+        <p><b>Is the online form the final application?</b><br>No, it is an inquiry. The office will call you.</p>
+        <p><b>Where can I see the fees?</b><br>Fees are told by the school office. This website does not show fees.</p>
+
+        <h3>Contact</h3>
+        <p id="contact"></p>
       </div>
-    </section>
-    <section class="section">
-      <div class="container admission-layout">
-        <div>
-          <div id="admission-status"></div>
-          <div class="info-block"><h2>Introduction</h2><div id="adm-intro" class="prose"><p class="loading">Loading…</p></div></div>
-          <div class="info-block"><h2>Eligibility</h2><ul class="check-list" id="adm-eligibility"></ul></div>
-          <div class="info-block"><h2>Available classes</h2><ul class="check-list" id="adm-classes"></ul></div>
-          <div class="info-block"><h2>Admission procedure</h2><ol class="steps" id="adm-procedure"></ol></div>
-          <div class="info-block"><h2>Required documents</h2><ul class="check-list" id="adm-documents"></ul></div>
-          <div class="info-block"><h2>Important dates</h2><table class="dates-table"><tbody id="adm-dates"></tbody></table></div>
-          <div class="info-block"><h2>Admission notices</h2><ul class="notice-list" id="adm-notices"></ul></div>
-          <div class="info-block"><h2>Frequently asked questions</h2><div id="adm-faqs"></div></div>
-          <div class="info-block"><h2>Contact the office</h2><ul class="check-list" id="adm-contact"></ul></div>
-        </div>
 
-        <aside class="form-panel" aria-labelledby="form-title">
-          <h2 id="form-title">Online admission inquiry</h2>
-          <p class="card-meta">Fields marked <span class="req">*</span> are required. Your information is visible only to school administrators.</p>
-          <div id="form-result" aria-live="polite"></div>
-          <form id="admission-form" novalidate>
-            <div class="form-grid">
-              <div class="field full"><label for="applicant_name">Applicant's name <span class="req">*</span></label>
-                <input id="applicant_name" name="applicant_name" maxlength="120" required autocomplete="off"><div class="error"></div></div>
-              <div class="field"><label for="class_applying">Class applying for <span class="req">*</span></label>
-                <select id="class_applying" name="class_applying" required><option value="">Select class</option></select><div class="error"></div></div>
-              <div class="field"><label for="previous_institution">Previous institution</label>
-                <input id="previous_institution" name="previous_institution" maxlength="200"><div class="error"></div></div>
-              <div class="field full"><label for="guardian_name">Guardian's name <span class="req">*</span></label>
-                <input id="guardian_name" name="guardian_name" maxlength="120" required autocomplete="name"><div class="error"></div></div>
-              <div class="field"><label for="guardian_phone">Guardian's mobile <span class="req">*</span></label>
-                <input id="guardian_phone" name="guardian_phone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" maxlength="16" required autocomplete="tel"><div class="error"></div></div>
-              <div class="field"><label for="email">Email (optional)</label>
-                <input id="email" name="email" type="email" maxlength="120" autocomplete="email"><div class="error"></div></div>
-              <div class="field full"><label for="message">Message</label>
-                <textarea id="message" name="message" maxlength="2000" placeholder="Anything the school should know"></textarea><div class="error"></div></div>
-              <div class="hp-field" aria-hidden="true"><label for="website">Leave empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-            </div>
-            <button class="btn btn-primary" type="submit" style="width:100%">Submit inquiry</button>
-          </form>
-        </aside>
+      <div class="card">
+        <h2>Online Inquiry Form</h2>
+        <div id="form-message"></div>
+        <form id="admission-form">
+          <label>Applicant's name *</label>
+          <input name="applicant_name" required>
+          <label>Class applying for *</label>
+          <select name="class" required>
+            <option value="">Select class</option>
+            <option>Class 3</option><option>Class 4</option><option>Class 5</option>
+            <option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option>
+          </select>
+          <label>Guardian's name *</label>
+          <input name="guardian_name" required>
+          <label>Guardian's phone number *</label>
+          <input name="guardian_phone" placeholder="01712345678" required>
+          <label>Email</label>
+          <input name="email" type="email">
+          <label>Previous school</label>
+          <input name="previous_school">
+          <label>Message</label>
+          <textarea name="message"></textarea>
+          <button class="btn" type="submit">Submit</button>
+        </form>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <div id="site-footer"></div>
+  <script src="js/app.js"></script>
+  <script>
+    api("GET", "/api/school").then(school => {
+      document.getElementById("admission-info").textContent = school.admission_info;
+      document.getElementById("contact").innerHTML = safe(school.address) + "<br>Phone: " + safe(school.phone);
+    });
 
-  <script src="js/api.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/visitor.js"></script>
-  <script src="js/components.js"></script>
-  <script src="js/admission.js"></script>
+    api("GET", "/api/notices?category=admission").then(list => {
+      document.getElementById("admission-notices").innerHTML = list.map(n => `<p>📢 <b>${safe(n.title)}</b></p>`).join("");
+    });
+
+    document.getElementById("admission-form").onsubmit = async function (event) {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(this));
+      const box = document.getElementById("form-message");
+
+      // check the phone number before sending
+      if (!/^01[3-9][0-9]{8}$/.test(data.guardian_phone.replace(/ /g, ""))) {
+        box.innerHTML = '<div class="message error">Phone number must be like 01712345678</div>';
+        return;
+      }
+      try {
+        const result = await api("POST", "/api/admissions", data);
+        box.innerHTML = `<div class="message success">${safe(result.message)}</div>`;
+        this.reset();
+      } catch (error) {
+        box.innerHTML = `<div class="message error">${safe(error.message)}</div>`;
+      }
+    };
+  </script>
 </body>
 </html>
