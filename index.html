@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>St. Joseph's High School, Khulna</title>
+  <meta name="description" content="St. Joseph's High School, Ahsan Ahmad Road, Khulna — a Bengali-medium high school founded in 1940. Notices, admission, teachers, sports and activities.">
+  <link rel="icon" href="assets/logo/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-page="home">
+  <div id="site-header"></div>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-media"><img id="hero-image" src="assets/images/hero-campus.svg" alt=""></div>
+      <div class="container">
+        <div class="hero-content">
+          <span class="hero-kicker">Ahsan Ahmad Road · Khulna</span>
+          <h1 id="hero-title">A school of learning and character in the heart of Khulna since 1940</h1>
+          <p class="lead" id="hero-lead">Welcome to St. Joseph's High School.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="admission.html">Admission information</a>
+            <a class="btn btn-ghost-light" href="notices.html">Latest notices</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick links -->
+    <div class="container quick-links">
+      <nav class="quick-grid" aria-label="Quick access">
+        <a href="notices.html"><strong>Notice Board</strong><span>Exams, holidays & announcements</span></a>
+        <a href="admission.html"><strong>Admission</strong><span>Procedure, documents & inquiry form</span></a>
+        <a href="teachers.html"><strong>Our Teachers</strong><span>Faculty directory</span></a>
+        <a href="about.html"><strong>About the School</strong><span>History, mission & campus</span></a>
+      </nav>
+    </div>
+
+    <!-- Welcome + principal -->
+    <section class="section">
+      <div class="container intro-grid">
+        <div>
+          <span class="kicker">Welcome</span>
+          <h2 id="welcome-heading">Welcome to St. Joseph's High School</h2>
+          <div class="prose" id="intro-text"><p class="loading">Loading…</p></div>
+          <div class="stat-row">
+            <div class="stat"><b id="stat-founded">1940</b><span>Founded</span></div>
+            <div class="stat"><b id="stat-years">—</b><span>Years of service</span></div>
+            <div class="stat"><b id="stat-teachers">—</b><span>Teachers listed</span></div>
+          </div>
+          <p style="margin-top:1.5rem"><a class="btn btn-outline" href="about.html">Read our history</a></p>
+        </div>
+        <aside class="principal-card" aria-labelledby="principal-heading">
+          <span class="kicker">From the Headteacher</span>
+          <h3 id="principal-heading" class="visually-hidden">Headteacher's message</h3>
+          <div class="principal-head" id="principal-head"></div>
+          <div id="principal-message"><p class="loading">Loading…</p></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Notices + events -->
+    <section class="section section-alt">
+      <div class="container grid grid-2" style="gap:3rem">
+        <div>
+          <div class="section-head"><div><span class="kicker">Notice Board</span><h2>Latest notices</h2></div><a class="more" href="notices.html">All notices →</a></div>
+          <ul class="notice-list" id="home-notices"><li class="loading">Loading…</li></ul>
+        </div>
+        <div>
+          <div class="section-head"><div><span class="kicker">Campus life</span><h2>Recent events</h2></div><a class="more" href="activities.html">All activities →</a></div>
+          <div class="grid events-compact" id="home-events"><p class="loading">Loading…</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured teachers -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><div><span class="kicker">Faculty</span><h2>Featured teachers</h2></div><a class="more" href="teachers.html">Teacher directory →</a></div>
+        <div class="grid grid-4" id="home-teachers"><p class="loading">Loading…</p></div>
+      </div>
+    </section>
+
+    <!-- Sports & co-curricular highlights -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head"><div><span class="kicker">Beyond the classroom</span><h2>Sports & co-curricular highlights</h2></div><a class="more" href="sports.html">Sports →</a></div>
+        <div class="grid grid-3" id="home-highlights"><p class="loading">Loading…</p></div>
+      </div>
+    </section>
+
+    <!-- Achievements -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><div><span class="kicker">Pride of St. Joseph's</span><h2>Student achievements</h2></div></div>
+        <div class="grid grid-2" id="home-achievements"><p class="loading">Loading…</p></div>
+      </div>
+    </section>
+
+    <!-- Facilities -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head"><div><span class="kicker">Campus</span><h2>School facilities</h2></div><a class="more" href="about.html#facilities">More about the campus →</a></div>
+        <div class="grid grid-3" id="home-facilities"><p class="loading">Loading…</p></div>
+      </div>
+    </section>
+
+    <!-- Visitor counter -->
+    <section class="visitor-band" aria-live="polite">
+      <div class="container">
+        <div>
+          <div class="visitor-count">Total Visitors: <b data-visitors-total>…</b></div>
+          <div class="visitor-sub"><span data-visitors-unique>…</span> unique visitors · <span data-visitors-today>…</span> visits today</div>
+        </div>
+        <a class="btn btn-light" href="admission.html">Apply / Inquire</a>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section" id="contact">
+      <div class="container grid grid-2" style="gap:3rem;align-items:start">
+        <div>
+          <span class="kicker">Contact</span>
+          <h2>Visit or contact us</h2>
+          <ul class="check-list" id="contact-list"></ul>
+        </div>
+        <div id="map-holder"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/visitor.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>
