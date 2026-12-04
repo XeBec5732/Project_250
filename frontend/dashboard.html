@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Management · St. Joseph's High School</title>
+  <link rel="icon" href="images/crest.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="app-body">
+<div class="app">
+
+  <!-- ============ Sidebar ============ -->
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="index.html">
+      <img src="images/crest.svg" alt="">
+      <span><strong>St. Joseph's</strong><small>Management</small></span>
+    </a>
+    <div>
+      <div class="side-label">Menu</div>
+      <nav class="side-nav" id="sideNav">
+        <button data-view="overview" class="active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          Overview
+        </button>
+        <button data-view="students">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+          Students
+        </button>
+        <button data-view="notices">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          Notices
+        </button>
+        <button data-view="inbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg>
+          Inbox <span class="count" id="inboxCount" hidden></span>
+        </button>
+      </nav>
+    </div>
+    <div>
+      <div class="side-label">Website</div>
+      <nav class="side-nav">
+        <a href="index.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+          Home page
+        </a>
+      </nav>
+    </div>
+    <div class="side-user">
+      <div class="avatar" style="background:linear-gradient(135deg,#ffcb5c,#d9901a);color:#0b1730">AD</div>
+      <div><b id="adminName">admin</b><span>Office admin</span></div>
+      <button id="logoutBtn" title="Log out" aria-label="Log out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ Main ============ -->
+  <main class="main">
+    <div class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div>
+        <h1 id="viewTitle">Overview</h1>
+        <p id="viewSub">A quick look at the whole school.</p>
+      </div>
+      <div class="spacer"></div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="sr-only">Search students</span>
+        <input id="globalSearch" placeholder="Search name, roll, parent or blood group…">
+      </label>
+      <button class="btn btn-gold" id="addStudentBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Add student
+      </button>
+    </div>
+
+    <!-- Overview -->
+    <section class="view active" id="view-overview">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid-2">
+        <div class="card panel">
+          <div class="panel-head"><h3>Average GPA by class</h3><small id="examName">Latest exam</small></div>
+          <div class="chart" id="gpaChart"></div>
+          <div class="chart-labels" id="gpaLabels"></div>
+        </div>
+        <div class="card panel">
+          <div class="panel-head"><h3>Grade distribution</h3><small>All classes</small></div>
+          <div class="hbars" id="gradeBars"></div>
+        </div>
+      </div>
+      <div class="grid-2b">
+        <div class="card panel">
+          <div class="panel-head"><h3>Blood groups</h3><small>Students per group</small></div>
+          <div class="blood-grid" id="bloodGrid"></div>
+        </div>
+        <div class="card panel">
+          <div class="panel-head"><h3>Classes</h3><small>Click a class to see its students</small></div>
+          <div class="class-tiles" id="classTiles"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Students -->
+    <section class="view" id="view-students">
+      <div class="toolbar">
+        <div class="class-chips" id="classChips"></div>
+        <select id="sectionFilter" aria-label="Section">
+          <option value="">All sections</option>
+          <option value="1">Section 01</option>
+          <option value="2">Section 02</option>
+        </select>
+        <span class="count" id="studentCount"></span>
+      </div>
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Student</th><th>Roll</th><th>Class</th><th>Father / Mother</th><th>Blood</th><th>GPA (last exam)</th><th></th></tr>
+            </thead>
+            <tbody id="studentRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notices -->
+    <section class="view" id="view-notices">
+      <div class="grid-2b">
+        <form class="card panel" id="noticeForm">
+          <div class="panel-head"><h3>Post a notice</h3></div>
+          <div class="form-grid">
+            <div class="field full"><label for="n_title">Title</label><input id="n_title" name="title" required></div>
+            <div class="field"><label for="n_cat">Category</label>
+              <select id="n_cat" name="category"><option>General</option><option>Exam</option><option>Admission</option><option>Event</option><option>Holiday</option></select>
+            </div>
+            <div class="field" style="display:flex;align-items:end;padding-bottom:12px"><label class="check"><input type="checkbox" name="important"> Mark as important</label></div>
+            <div class="field full"><label for="n_body">Details</label><textarea id="n_body" name="body" rows="5" required></textarea></div>
+          </div>
+          <button class="btn btn-navy" type="submit" style="margin-top:16px">Post notice</button>
+        </form>
+        <div class="card panel">
+          <div class="panel-head"><h3>All notices</h3><small>Shown on the home page</small></div>
+          <div id="adminNotices"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inbox -->
+    <section class="view" id="view-inbox">
+      <div class="card panel" style="margin-bottom:24px">
+        <div class="panel-head"><h3>Admission enquiries</h3><small>From the home page form</small></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Student</th><th>Class</th><th>Parent</th><th>Phone</th><th>Message</th><th>Received</th></tr></thead>
+            <tbody id="admissionRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card panel">
+        <div class="panel-head"><h3>Contact messages</h3></div>
+        <div id="messageList"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- popups -->
+<div class="modal" id="profileModal" role="dialog" aria-modal="true"><div class="modal-box wide" id="profileBox"></div></div>
+<div class="modal" id="studentModal" role="dialog" aria-modal="true"><form class="modal-box form" id="studentForm"></form></div>
+<div class="modal" id="marksModal" role="dialog" aria-modal="true"><form class="modal-box form" id="marksForm"></form></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/common.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
