@@ -1,6 +1,6 @@
 .env
 backend/server
 backend/server.exe
-backend/uploads/
+backend/data/
 .vscode/
 .DS_Store
