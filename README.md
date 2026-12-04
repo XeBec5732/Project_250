@@ -1,121 +1,159 @@
-# Project_250 · St. Joseph's High School, Khulna
+# St. Joseph's High School, Khulna · Student Management System
 
-A simple school website for the CSE 2nd year project.
+A school website with a built-in **Student Management System**, made for CSE Project 250.
 
-**Pages:** Home · Teachers · Co-curricular · Notices · Student login (see results) · Admin login (manage everything)
+- **Frontend:** HTML, CSS, JavaScript (no framework)
+- **Backend:** Go (standard library `net/http`)
+- **Database:** SQLite (one file, created automatically, nothing to install)
 
-**Technologies:** HTML, CSS, JavaScript (frontend) · Go (backend) · PostgreSQL (database)
+> Student project, not the official school website. All students, parents, teachers, marks,
+> phone numbers and emails are made-up demo data.
 
-> Student project, not the official school website. Teachers, students and marks are test data.
+![Home page](screenshots/1-home.jpg)
+
+| Student list | Student profile and marksheet |
+|---|---|
+| ![Students](screenshots/5-students.jpg) | ![Profile](screenshots/6-student-profile.jpg) |
+
+More screenshots are in the [`screenshots/`](screenshots) folder.
+
+## How to run
+
+You only need **Go 1.24 or newer** ([download](https://go.dev/dl/)).
+
+```bash
+cd backend
+go run .
+```
+
+Then open **http://localhost:8080** in your browser.
+
+The first time it runs, the server creates `backend/data/school.db`, makes the tables from
+`database/schema.sql` and loads the demo data from `database/seed.sql`.
+To start again with fresh demo data, stop the server, delete the `backend/data` folder and run it again.
+
+**Login for the Student Management System:** username `admin`, password `admin123`
+
+With Docker instead: `docker compose up --build`, then open http://localhost:8080
+
+> Open the site through the Go server (http://localhost:8080). If you open `index.html` with
+> Live Server or by double-clicking it, the pages load but no data appears, because the data
+> comes from the Go backend.
+
+## What's on the website
+
+**Home page** (`index.html`)
+- Hero with the school picture in the background, latest notices and live numbers
+- **About Us**, **Academics** (classes 3–10, subjects, grading system), **Teachers**,
+  **Admission** (steps, dates and an enquiry form), **Notice** board (with category filter) and **Contact** (form)
+- **Check result:** type a roll number (for example `090103`) to see the marksheets of previous exams
+- **Visitor counter** in the footer (each browser is counted once a day)
+
+**Student Management System** (`login.html` → `dashboard.html`)
+- Overview: number of students, average GPA, pass rate, GPA chart per class, grade distribution and blood groups
+- Students: filter by class and section, search by name, roll, parent name or blood group
+- Student profile: father's and mother's name, blood group, date of birth, phone, address,
+  and the marksheet, grade, GPA and class position of each previous exam
+- Add, edit and delete students, edit marks (grades update while you type), print a marksheet
+- Post and delete notices, and read admission enquiries and contact messages sent from the home page
+
+## Demo data
+
+- **80 students:** 10 in every class from 3 to 10 (5 in section 01, 5 in section 02)
+- Each student has a name, class, roll, father's name, mother's name, blood group, date of birth, religion, phone and address
+- **Two previous exams** with full marksheets: First Term Examination (April 2026) and Half-Yearly Examination (June 2026)
+- 8 teachers and 6 notices
+
+### Roll number format
+
+The roll number is **class code + section code + roll in the section**:
+
+| Roll number | Class | Section | Roll |
+|---|---|---|---|
+| `030104` | 03 | 01 | 04 |
+| `090203` | 09 | 02 | 03 |
+| `100105` | 10 | 01 | 05 |
+
+### Subjects (100 marks each)
+
+| Classes | Subjects |
+|---|---|
+| 3 – 5 | Bangla, English, Mathematics, Science, Bangladesh & Global Studies, Religion & Moral Education |
+| 6 – 8 | the same as above, plus ICT |
+| 9 – 10 | Bangla, English, Mathematics, Physics, Chemistry, Biology, ICT, Religion & Moral Education |
+
+### Grading (Bangladesh system)
+
+| Marks | 80–100 | 70–79 | 60–69 | 50–59 | 40–49 | 33–39 | 0–32 |
+|---|---|---|---|---|---|---|---|
+| Grade | A+ | A | A- | B | C | D | F |
+| Point | 5.00 | 4.00 | 3.50 | 3.00 | 2.00 | 1.00 | 0.00 |
+
+GPA is the average of the subject points. One F in any subject makes the GPA 0.00.
+Class position is ranked by GPA, then by total marks.
+
+## The school photo
+
+The background now shows a drawn picture of a school building
+(`frontend/images/school-illustration.svg`). To use a real photo, save it as
+**`frontend/images/school.jpg`**. The home page, the About section and the login page pick it up
+automatically, with no code changes. A wide photo (at least 1920 × 1080) looks best.
 
 ## Folders
 
 ```
-index.html, teachers.html,     the website pages (frontend)
-activities.html, notices.html,
-login.html, student.html,
-admin.html
-css/style.css                  one stylesheet for all pages
-js/main.js                     shared code: calls the API and fills the pages
-js/student.js                  student result page
-js/admin.js                    admin panel
-js/demo.js                     demo mode (used only when the Go server is not running)
-backend/                       Go server (one package, files split by job)
-database/schema.sql            tables
-database/seed.sql              test data
+frontend/               the website
+  index.html            home page
+  login.html            login for the management system
+  dashboard.html        Student Management System
+  css/style.css         colours, fonts and layout for all pages
+  css/dashboard.css     extra styles for the dashboard
+  js/common.js          shared code: API calls, grades, marksheet, popups
+  js/home.js            home page
+  js/dashboard.js       management system
+  images/               crest (logo), school picture
+backend/                the Go server
+  main.go               starts the server and lists every route
+  database.go           opens SQLite and runs the .sql files
+  results.go            grades, GPA, pass/fail and class position
+  handlers.go           all the API handlers
+  auth.go               admin login (hashed password + session cookie)
+  helpers.go            JSON helpers, .env reader, grade table
+database/
+  schema.sql            all the tables
+  seed.sql              demo data: 80 students, marks, teachers, notices
+screenshots/            pictures of the website
 ```
 
-## Way 1: Open with VS Code Live Server (quick look)
+## Database tables
 
-1. Open this folder in VS Code.
-2. Right-click `index.html` → **Open with Live Server**.
+| Table | What it stores |
+|---|---|
+| `students` | roll, name, class, section, class roll, gender, date of birth, religion, father, mother, blood group, phone, address |
+| `exams` | exam name and when it was held |
+| `marks` | marks of one student in one subject of one exam |
+| `teachers` | name, designation, subject, qualification |
+| `notices` | title, details, category, date, important or not |
+| `admissions` | admission enquiries from the home page |
+| `messages` | contact form messages |
+| `sessions` | logged-in admins |
+| `settings` | visitor count and the admin password hash |
 
-The whole website works, including both logins. Live Server cannot run Go, so the site runs in
-**demo mode**: it uses the same test data as `seed.sql` and saves changes in your browser.
-A small "Demo mode" label shows in the corner; click it to reset the demo data.
+## API
 
-## Way 2: Run the real Go server + PostgreSQL
+| Method | URL | Who |
+|---|---|---|
+| GET | `/api/overview` | anyone |
+| POST | `/api/visitors` | anyone (counts the visit, returns the total) |
+| GET | `/api/teachers`, `/api/notices` | anyone |
+| GET | `/api/results/{roll}` | anyone (marks only, no private details) |
+| POST | `/api/admissions`, `/api/messages` | anyone |
+| POST | `/api/login`, `/api/logout` · GET `/api/me` | anyone |
+| GET | `/api/dashboard`, `/api/exams`, `/api/inbox` | admin |
+| GET / POST | `/api/students?class=&section=&q=` | admin |
+| GET / PUT / DELETE | `/api/students/{roll}` | admin |
+| PUT | `/api/students/{roll}/marks` | admin |
+| POST / DELETE | `/api/notices`, `/api/notices/{id}` | admin |
 
-1. Install Go (1.24 or newer) and PostgreSQL.
-2. Create the database:
-   ```
-   psql -U postgres -c "CREATE USER school WITH PASSWORD 'school';"
-   psql -U postgres -c "CREATE DATABASE school_db OWNER school;"
-   ```
-3. Copy `.env.example` to `.env`.
-4. Start the server:
-   ```
-   cd backend
-   go mod tidy
-   go run .
-   ```
-5. Open http://localhost:8080
-
-The first time it runs, the server creates the tables and loads the test data by itself.
-
-Or with Docker: `docker compose up --build`, then open http://localhost:8080
-
-## Test logins
-
-| Login   | ID / Username                 | Password   |
-|---------|-------------------------------|------------|
-| Student | 2026001 … 2026010             | student123 |
-| Admin   | admin                         | admin123   |
-
-## Features
-
-- Home page with latest notices and co-curricular activities
-- Teachers, Co-curricular and Notices pages (filter for important notices)
-- Student login: marks, grades, GPA, pass/fail status and a print button
-- Admin login: add or delete students, marks, teachers, notices and activities, plus a student search
-- Custom 404 page, works on mobile, keyboard friendly
-
-## How it works
-
-1. The browser opens a page, for example `teachers.html`.
-2. `main.js` calls the Go API: `GET /api/teachers`.
-3. Go runs `SELECT ... FROM teachers` on PostgreSQL and sends the rows back as JSON.
-4. JavaScript turns the JSON into cards on the page.
-
-**Login:** the browser sends the ID and password to `POST /api/login`. Go checks the password
-hash, makes a random token, saves it in the `sessions` table and in a cookie. Every student or
-admin request checks that cookie first (`onlyFor` in `auth.go`).
-
-**Passwords** are never saved as plain text. They are saved as `salt:hash` using PBKDF2-SHA256
-(Go standard library).
-
-**Results:** marks are saved per student, exam and subject. Go turns marks into grades with
-the Bangladesh grading system (80+ = A+ 5.00 … below 33 = F) and calculates the GPA. If any
-subject is F, the GPA is 0.00.
-
-### Backend files
-
-| File          | What it does                                             |
-|---------------|----------------------------------------------------------|
-| `main.go`     | starts the server, lists all routes, serves the pages    |
-| `database.go` | connects to PostgreSQL, creates tables the first time    |
-| `auth.go`     | passwords, login, logout, `onlyFor` (protects routes)    |
-| `public.go`   | teachers, co-curricular activities, notices              |
-| `student.go`  | the logged-in student's result and GPA                   |
-| `admin.go`    | admin: add / delete students, marks, teachers, notices   |
-| `helpers.go`  | JSON helpers, `.env` reader, grade calculation           |
-
-### API
-
-| Method | URL                               | Who     |
-|--------|-----------------------------------|---------|
-| GET    | `/api/teachers`                   | anyone  |
-| GET    | `/api/activities`                 | anyone  |
-| GET    | `/api/notices?limit=3`            | anyone  |
-| POST   | `/api/login`, `/api/logout`       | anyone  |
-| GET    | `/api/student/result`             | student |
-| GET    | `/api/admin/stats`                | admin   |
-| GET/POST | `/api/admin/students`           | admin   |
-| GET/POST | `/api/admin/results?student=ID` | admin   |
-| POST   | `/api/admin/teachers`, `/notices`, `/activities` | admin |
-| DELETE | `/api/admin/{table}/{id}`         | admin   |
-
-### Database tables
-
-`admins`, `students`, `results`, `teachers`, `activities`, `notices`, `sessions`
-(see `database/schema.sql`).
+**Passwords** are never saved as plain text: the server saves a salted PBKDF2-SHA256 hash.
+After login the browser gets a random session token in a cookie (8 hours).
