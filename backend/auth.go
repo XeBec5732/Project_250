@@ -10,10 +10,12 @@ import (
 	"strings"
 )
 
-// ---------- Passwords ----------
-// We never save the real password. We save "salt:hash".
-// The salt is random, so two students with the same password get different hashes.
+// Only the admin (a teacher or office staff) logs in. The admin can see and change
+// every student's details in the Student Management System.
 
+const sessionCookie = "sjhs_session"
+
+// Passwords are never saved as plain text: we save "salt:hash".
 func hashPassword(password string) string {
 	salt := make([]byte, 16)
 	rand.Read(salt)
@@ -22,109 +24,80 @@ func hashPassword(password string) string {
 }
 
 func checkPassword(password, saved string) bool {
-	parts := strings.Split(saved, ":")
-	if len(parts) != 2 {
-		return false
-	}
-	salt, err := hex.DecodeString(parts[0])
-	if err != nil {
+	saltHex, hashHex, ok := strings.Cut(saved, ":")
+	salt, err := hex.DecodeString(saltHex)
+	if !ok || err != nil {
 		return false
 	}
 	key, _ := pbkdf2.Key(sha256.New, password, salt, 100000, 32)
-	return subtle.ConstantTimeCompare([]byte(hex.EncodeToString(key)), []byte(parts[1])) == 1
+	return subtle.ConstantTimeCompare([]byte(hex.EncodeToString(key)), []byte(hashHex)) == 1
 }
 
-// ---------- Login / logout ----------
-
-type loginForm struct {
-	Role     string `json:"role"` // "student" or "admin"
-	Username string `json:"username"`
-	Password string `json:"password"`
+// ensureAdmin saves the admin password hash the first time the server runs.
+func ensureAdmin() {
+	var saved string
+	if db.QueryRow("SELECT value FROM settings WHERE key = 'admin_password'").Scan(&saved) != nil {
+		db.Exec("INSERT INTO settings (key, value) VALUES ('admin_password', ?)", hashPassword(getEnv("ADMIN_PASSWORD", "admin123")))
+	}
 }
 
 func login(w http.ResponseWriter, r *http.Request) {
-	var form loginForm
+	var form struct{ Username, Password string }
 	if readJSON(r, &form) != nil {
 		sendError(w, 400, "Invalid request")
 		return
 	}
-
-	form.Username = strings.TrimSpace(form.Username)
-
-	var id int
-	var hash string
-	var err error
-
-	switch form.Role {
-	case "student":
-		err = db.QueryRow("SELECT id, password_hash FROM students WHERE student_id = $1", form.Username).Scan(&id, &hash)
-	case "admin":
-		err = db.QueryRow("SELECT id, password_hash FROM admins WHERE username = $1", form.Username).Scan(&id, &hash)
-	default:
-		sendError(w, 400, "Unknown role")
+	var saved string
+	db.QueryRow("SELECT value FROM settings WHERE key = 'admin_password'").Scan(&saved)
+	if form.Username != getEnv("ADMIN_USERNAME", "admin") || !checkPassword(form.Password, saved) {
+		sendError(w, 401, "Wrong username or password")
 		return
 	}
 
-	if err != nil || !checkPassword(form.Password, hash) {
-		sendError(w, 401, "Wrong ID or password")
-		return
-	}
-
-	// Make a random token, save it in the database and in a browser cookie
 	tokenBytes := make([]byte, 32)
 	rand.Read(tokenBytes)
 	token := hex.EncodeToString(tokenBytes)
-
-	_, err = db.Exec("INSERT INTO sessions (token, role, user_id, expires_at) VALUES ($1, $2, $3, NOW() + INTERVAL '1 day')",
-		token, form.Role, id)
-	if err != nil {
-		sendError(w, 500, "Could not log in")
-		return
-	}
-
+	db.Exec("INSERT INTO sessions (token) VALUES (?)", token)
 	http.SetCookie(w, &http.Cookie{
-		Name:     "session",
-		Value:    token,
-		Path:     "/",
-		MaxAge:   86400, // 1 day
-		HttpOnly: true,  // JavaScript cannot read it
-		SameSite: http.SameSiteLaxMode,
+		Name: sessionCookie, Value: token, Path: "/", HttpOnly: true,
+		SameSite: http.SameSiteLaxMode, MaxAge: 8 * 60 * 60, // 8 hours
 	})
-	sendJSON(w, 200, map[string]string{"role": form.Role})
+	sendJSON(w, 200, map[string]string{"username": form.Username})
 }
 
 func logout(w http.ResponseWriter, r *http.Request) {
-	if cookie, err := r.Cookie("session"); err == nil {
-		db.Exec("DELETE FROM sessions WHERE token = $1", cookie.Value)
+	if c, err := r.Cookie(sessionCookie); err == nil {
+		db.Exec("DELETE FROM sessions WHERE token = ?", c.Value)
 	}
-	http.SetCookie(w, &http.Cookie{Name: "session", Value: "", Path: "/", MaxAge: -1})
-	sendJSON(w, 200, map[string]string{"message": "Logged out"})
+	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: "", Path: "/", MaxAge: -1})
+	sendJSON(w, 200, map[string]bool{"ok": true})
 }
 
-// ---------- Protecting pages ----------
+func isLoggedIn(r *http.Request) bool {
+	c, err := r.Cookie(sessionCookie)
+	if err != nil {
+		return false
+	}
+	var found int
+	err = db.QueryRow("SELECT 1 FROM sessions WHERE token = ? AND created_at > datetime('now', '-8 hours')", c.Value).Scan(&found)
+	return err == nil
+}
 
-// protectedHandler is a handler that also gets the id of the logged-in user
-type protectedHandler func(w http.ResponseWriter, r *http.Request, userID int)
+func me(w http.ResponseWriter, r *http.Request) {
+	if !isLoggedIn(r) {
+		sendError(w, 401, "Not logged in")
+		return
+	}
+	sendJSON(w, 200, map[string]string{"username": getEnv("ADMIN_USERNAME", "admin")})
+}
 
-// onlyFor checks the session cookie. If the user is not logged in with the
-// right role, it stops the request. Otherwise it runs the real handler.
-func onlyFor(role string, next protectedHandler) http.HandlerFunc {
+// adminOnly wraps a handler so it only runs for a logged-in admin.
+func adminOnly(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		cookie, err := r.Cookie("session")
-		if err != nil {
-			sendError(w, 401, "Please log in")
+		if !isLoggedIn(r) {
+			sendError(w, 401, "Please log in first")
 			return
 		}
-
-		var savedRole string
-		var userID int
-		err = db.QueryRow("SELECT role, user_id FROM sessions WHERE token = $1 AND expires_at > NOW()",
-			cookie.Value).Scan(&savedRole, &userID)
-		if err != nil || savedRole != role {
-			sendError(w, 401, "Please log in")
-			return
-		}
-
-		next(w, r, userID)
+		next(w, r)
 	}
 }
