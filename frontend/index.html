@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>St. Joseph's High School, Khulna</title>
+  <meta name="description" content="St. Joseph's High School, Khulna: academics, teachers, admission, notices and the Student Management System.">
+  <link rel="icon" href="images/crest.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ Header ============ -->
+<header class="site-header" id="top">
+  <nav class="container nav" aria-label="Main">
+    <a class="brand" href="#top">
+      <img src="images/crest.svg" alt="">
+      <span><strong>St. Joseph's High School</strong><small>Khulna · Est. 1940</small></span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#about">About Us</a></li>
+      <li><a href="#academics">Academics</a></li>
+      <li><a href="#teachers">Teachers</a></li>
+      <li><a href="#admission">Admission</a></li>
+      <li><a href="#notice">Notice</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a class="btn btn-gold btn-sm" href="login.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Student Management
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ Hero ============ -->
+<section class="hero">
+  <div class="hero-bg" role="img" aria-label="St. Joseph's High School building"></div>
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <a class="pill" href="#admission"><b>NEW</b> Admission open for the 2027 session →</a>
+        <h1>Faith, knowledge &amp; character <br><em>since 1940</em></h1>
+        <p class="lead">For more than eight decades, St. Joseph's High School has helped the young people of Khulna grow into confident, kind and capable citizens, from Class 3 all the way to the SSC.</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="#admission">
+            Apply for Admission
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-glass" href="#result">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+            Check Result
+          </a>
+        </div>
+      </div>
+      <aside class="notice-float" aria-label="Latest notices">
+        <h3>Latest notices</h3>
+        <ul id="heroNotices"><li class="loading">Loading…</li></ul>
+      </aside>
+    </div>
+
+    <div class="hero-stats">
+      <div><b data-count="students">0</b><span>Students enrolled</span></div>
+      <div><b data-count="teachers">0</b><span>Dedicated teachers</span></div>
+      <div><b>3 – 10</b><span>Classes offered</span></div>
+      <div><b data-count="pass_rate" data-suffix="%">0</b><span>Pass rate, last exam</span></div>
+    </div>
+  </div>
+  <a class="scroll-hint" href="#about" aria-label="Scroll down">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </a>
+</section>
+
+<!-- ============ About us ============ -->
+<section class="section" id="about">
+  <div class="container about-grid">
+    <div class="about-visual reveal">
+      <div class="frame" role="img" aria-label="The school building"></div>
+      <div class="badge-float top">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.4 7 22l5-3 5 3-1.2-8.6"/></svg></div>
+        <span>Proudly serving<br>Khulna</span>
+      </div>
+      <div class="badge-float">
+        <b id="yearsOld">86</b>
+        <span>years of<br>excellence</span>
+      </div>
+    </div>
+    <div class="reveal d1">
+      <div class="section-head" style="margin-bottom: 0">
+        <span class="eyebrow">About us</span>
+        <h2>A school with a heart, on Ahsan Ahmed Road</h2>
+        <p>St. Joseph's High School was founded in 1940 by Catholic missionaries. Since then it has grown into one of Khulna's well-known schools, open to students of every faith and background.</p>
+        <p>We believe every student can do great things. Small classes, caring teachers and a strong focus on discipline and values help each child learn with joy.</p>
+      </div>
+      <div class="feature-list">
+        <div class="feature">
+          <div class="ico ico-navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></div>
+          <div><h4>Experienced teachers</h4><p>Qualified teachers who know every student by name.</p></div>
+        </div>
+        <div class="feature">
+          <div class="ico ico-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4 19a1.5 1.5 0 0 0 1.3 2h13.4A1.5 1.5 0 0 0 20 19l-6-10V3"/></svg></div>
+          <div><h4>Science &amp; ICT labs</h4><p>Hands-on practicals in physics, chemistry, biology and computers.</p></div>
+        </div>
+        <div class="feature">
+          <div class="ico ico-coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M3 12h18"/></svg></div>
+          <div><h4>Sports &amp; clubs</h4><p>Football, cricket, debate, science fair and scouting.</p></div>
+        </div>
+        <div class="feature">
+          <div class="ico ico-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg></div>
+          <div><h4>Values first</h4><p>Honesty, respect and service, taught every day.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Academics ============ -->
+<section class="section section-tint" id="academics">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Academics</span>
+      <h2>Learning that grows with your child</h2>
+      <p>We follow the national curriculum from Class 3 to Class 10, with two sections in every class and regular exams to track progress.</p>
+    </div>
+
+    <div class="levels">
+      <article class="card level reveal" data-range="3–5">
+        <div class="ico ico-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
+        <h3>Primary</h3>
+        <div class="classes">Class 3, 4 and 5</div>
+        <p>Strong basics in reading, writing and numbers, with lots of games, drawing and stories.</p>
+        <div class="chips"><span class="chip">Bangla</span><span class="chip">English</span><span class="chip">Mathematics</span><span class="chip">Science</span><span class="chip">BGS</span><span class="chip">Religion</span></div>
+      </article>
+      <article class="card level reveal d1" data-range="6–8">
+        <div class="ico ico-navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3>Junior Secondary</h3>
+        <div class="classes">Class 6, 7 and 8</div>
+        <p>Students explore science, technology and society, and learn to think, ask and work in teams.</p>
+        <div class="chips"><span class="chip">Bangla</span><span class="chip">English</span><span class="chip">Mathematics</span><span class="chip">Science</span><span class="chip">BGS</span><span class="chip">ICT</span><span class="chip">Religion</span></div>
+      </article>
+      <article class="card level reveal d2" data-range="9–10">
+        <div class="ico ico-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+        <h3>Secondary (SSC)</h3>
+        <div class="classes">Class 9 and 10 · Science group</div>
+        <p>Focused preparation for the SSC exam, with lab work, model tests and extra care classes.</p>
+        <div class="chips"><span class="chip">Bangla</span><span class="chip">English</span><span class="chip">Mathematics</span><span class="chip">Physics</span><span class="chip">Chemistry</span><span class="chip">Biology</span><span class="chip">ICT</span><span class="chip">Religion</span></div>
+      </article>
+    </div>
+
+    <div class="academic-extra">
+      <div class="card grading reveal">
+        <h3>Grading system</h3>
+        <p>Every subject is out of 100 marks. One F in any subject makes the GPA 0.00.</p>
+        <table class="grade-table">
+          <thead><tr><th>Marks</th><th>Grade</th><th>Point</th></tr></thead>
+          <tbody id="gradeRows"></tbody>
+        </table>
+      </div>
+
+      <div class="card result-check reveal d1" id="result">
+        <h3>Check your result</h3>
+        <p>Enter your 6-digit roll number to see the marksheets of your previous exams.</p>
+        <form class="roll-form" id="rollForm">
+          <label for="rollInput" class="sr-only">Roll number</label>
+          <input id="rollInput" inputmode="numeric" maxlength="6" placeholder="e.g. 090103" autocomplete="off" required>
+          <button class="btn btn-gold" type="submit">See result</button>
+        </form>
+        <p class="form-error" id="rollError" role="alert"></p>
+        <div class="roll-explain" aria-label="How a roll number is made">
+          <div><b>09</b><span>Class</span></div>
+          <div><b>01</b><span>Section</span></div>
+          <div><b>03</b><span>Roll</span></div>
+        </div>
+        <p class="try-rolls">Try: <button type="button">030104</button><button type="button">060201</button><button type="button">100103</button></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Teachers ============ -->
+<section class="section" id="teachers">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Our teachers</span>
+      <h2>Meet the people who inspire</h2>
+      <p>Our teachers bring years of experience and a real love for teaching into every classroom.</p>
+    </div>
+    <div class="teacher-grid" id="teacherGrid"><div class="loading"><div class="spinner"></div>Loading teachers…</div></div>
+  </div>
+</section>
+
+<!-- ============ Admission ============ -->
+<section class="section section-dark" id="admission">
+  <div class="container admission-grid">
+    <div class="reveal">
+      <div class="section-head">
+        <span class="eyebrow">Admission 2027</span>
+        <h2>Join the St. Joseph's family</h2>
+        <p>Admission is open for Class 3 to Class 9. Seats are limited, so apply early.</p>
+      </div>
+      <ol class="steps">
+        <li><div><h4>Send an enquiry</h4><p>Fill in the form here or collect a form from the school office.</p></div></li>
+        <li><div><h4>Submit documents</h4><p>Birth certificate, last school's report card and two passport photos.</p></div></li>
+        <li><div><h4>Admission test</h4><p>A short written test in Bangla, English and Mathematics.</p></div></li>
+        <li><div><h4>Confirm your seat</h4><p>Selected students complete admission within one week of the result.</p></div></li>
+      </ol>
+      <div class="dates">
+        <div><b>20 Dec</b><span>Last date to apply</span></div>
+        <div><b>27 Dec</b><span>Admission test</span></div>
+        <div><b>1 Jan</b><span>Classes begin</span></div>
+      </div>
+    </div>
+
+    <form class="card form-card reveal d1" id="admissionForm">
+      <h3>Admission enquiry</h3>
+      <p>We will call you within two working days.</p>
+      <div class="form-grid">
+        <div class="field full"><label for="a_name">Student's full name</label><input id="a_name" name="student_name" required></div>
+        <div class="field"><label for="a_class">Class applying for</label>
+          <select id="a_class" name="class" required>
+            <option value="">Choose…</option>
+            <option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
+          </select>
+        </div>
+        <div class="field"><label for="a_phone">Phone number</label><input id="a_phone" name="phone" type="tel" placeholder="01XXXXXXXXX" required></div>
+        <div class="field full"><label for="a_parent">Parent / guardian name</label><input id="a_parent" name="parent_name" required></div>
+        <div class="field full"><label for="a_msg">Anything else? (optional)</label><textarea id="a_msg" name="message" rows="3"></textarea></div>
+      </div>
+      <button class="btn btn-navy" type="submit" style="margin-top: 18px">Send enquiry</button>
+      <p class="form-status" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ Notice ============ -->
+<section class="section section-tint" id="notice">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Notice board</span>
+      <h2>What's happening at school</h2>
+      <p>Exams, holidays, events and admission news, all in one place.</p>
+    </div>
+    <div class="filters" id="noticeFilters" role="group" aria-label="Filter notices">
+      <button class="filter active" data-cat="All">All</button>
+      <button class="filter" data-cat="Exam">Exam</button>
+      <button class="filter" data-cat="Admission">Admission</button>
+      <button class="filter" data-cat="Event">Event</button>
+      <button class="filter" data-cat="Holiday">Holiday</button>
+      <button class="filter" data-cat="General">General</button>
+    </div>
+    <div class="notice-list" id="noticeList"><div class="loading"><div class="spinner"></div>Loading notices…</div></div>
+  </div>
+</section>
+
+<!-- ============ Contact ============ -->
+<section class="section" id="contact">
+  <div class="container">
+    <div class="section-head center reveal">
+      <span class="eyebrow">Contact</span>
+      <h2>We'd love to hear from you</h2>
+      <p>Visit us, call the office or send a message. We usually reply within two working days.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="card info-item reveal">
+          <div class="ico ico-navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div><h4>Address</h4><p>Ahsan Ahmed Road, Khulna, Bangladesh</p></div>
+        </div>
+        <div class="card info-item reveal d1">
+          <div class="ico ico-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></div>
+          <div><h4>Phone (demo)</h4><p>+880 1700-000000</p></div>
+        </div>
+        <div class="card info-item reveal d2">
+          <div class="ico ico-coral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></div>
+          <div><h4>Email (demo)</h4><p>info@sjhs.example</p></div>
+        </div>
+        <div class="card info-item reveal d3">
+          <div class="ico ico-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div><h4>Office hours</h4><p>Sunday – Thursday, 8:00 am – 3:00 pm</p></div>
+        </div>
+        <a class="map-card reveal" href="https://www.openstreetmap.org/search?query=Ahsan%20Ahmed%20Road%2C%20Khulna" target="_blank" rel="noopener">
+          <div>
+            <svg class="map-pin" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a8 8 0 0 0-8 8c0 6 8 13 8 13s8-7 8-13a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+            <b>Find us on the map</b><span>Opens OpenStreetMap in a new tab</span>
+          </div>
+        </a>
+      </div>
+
+      <form class="card form-card reveal d1" id="contactForm">
+        <h3>Send us a message</h3>
+        <p>Questions about admission, results or anything else.</p>
+        <div class="form-grid">
+          <div class="field"><label for="c_name">Your name</label><input id="c_name" name="name" required></div>
+          <div class="field"><label for="c_email">Email</label><input id="c_email" name="email" type="email" required></div>
+          <div class="field full"><label for="c_subject">Subject</label><input id="c_subject" name="subject"></div>
+          <div class="field full"><label for="c_msg">Message</label><textarea id="c_msg" name="message" rows="6" required></textarea></div>
+        </div>
+        <button class="btn btn-navy" type="submit" style="margin-top: 18px">
+          Send message
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand" href="#top">
+        <img src="images/crest.svg" alt="">
+        <span><strong>St. Joseph's High School</strong><small>Khulna · Est. 1940</small></span>
+      </a>
+      <p class="footer-about">Faith, knowledge and character. Helping the students of Khulna learn, grow and serve since 1940.</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="#about">About Us</a></li>
+        <li><a href="#academics">Academics</a></li>
+        <li><a href="#teachers">Teachers</a></li>
+        <li><a href="#notice">Notice</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Students</h4>
+      <ul>
+        <li><a href="#admission">Admission</a></li>
+        <li><a href="#result">Check Result</a></li>
+        <li><a href="login.html">Student Management</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div class="visitor-box">
+      <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>Visitors</h4>
+      <div class="odometer" id="visitorCount" aria-live="polite"><span>0</span></div>
+      <p>People who have visited this website.</p>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© <span id="year">2026</span> St. Joseph's High School, Khulna</span>
+    <span>Student project · names, marks and contact details are demo data</span>
+  </div>
+</footer>
+
+<!-- ============ Result popup ============ -->
+<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+  <div class="modal-box" id="resultBox"></div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
