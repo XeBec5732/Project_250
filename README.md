@@ -33,6 +33,10 @@ To start again with fresh demo data, stop the server, delete the `backend/data` 
 
 > **After `git pull`, restart the server** (Ctrl+C, then `go run .` again). Go does not reload new
 > code by itself, so new features such as the student login won't work until you restart it.
+>
+> If an old copy is still running in the background, the new one starts on the next free port
+> (8081, 8082 ...). The terminal shows the address to open. To stop the old copy, restart the
+> computer, or on Windows run `taskkill /F /IM sjhs.exe`.
 
 With Docker instead: `docker compose up --build`, then open http://localhost:8080
 
