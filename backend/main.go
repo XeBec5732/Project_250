@@ -36,6 +36,12 @@ func main() {
 	mux.HandleFunc("POST /api/logout", logout)
 	mux.HandleFunc("GET /api/me", me)
 
+	// student portal (each student sees only their own details)
+	mux.HandleFunc("POST /api/student/login", studentLogin)
+	mux.HandleFunc("POST /api/student/logout", studentLogout)
+	mux.HandleFunc("GET /api/student/me", studentMe)
+	mux.HandleFunc("POST /api/student/password", changeStudentPassword)
+
 	// student management (admin only)
 	mux.HandleFunc("GET /api/dashboard", adminOnly(dashboard))
 	mux.HandleFunc("GET /api/exams", adminOnly(listExams))
