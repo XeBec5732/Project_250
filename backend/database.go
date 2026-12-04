@@ -24,6 +24,7 @@ func openDatabase(path, sqlDir string) *sql.DB {
 	conn.SetMaxOpenConns(4)
 
 	runSQLFile(conn, filepath.Join(sqlDir, "schema.sql"))
+	upgradeDatabase(conn)
 
 	var count int
 	conn.QueryRow("SELECT COUNT(*) FROM students").Scan(&count)
@@ -50,5 +51,18 @@ func runSQLFile(conn *sql.DB, file string) {
 	}
 	if err := tx.Commit(); err != nil {
 		log.Fatal(err)
+	}
+}
+
+// upgradeDatabase adds columns that are new since the database file was first made,
+// so an old school.db keeps working without deleting it.
+func upgradeDatabase(conn *sql.DB) {
+	var found int
+	conn.QueryRow("SELECT COUNT(*) FROM pragma_table_info('students') WHERE name = 'password'").Scan(&found)
+	if found == 0 {
+		log.Println("Adding the student password column")
+		if _, err := conn.Exec("ALTER TABLE students ADD COLUMN password TEXT NOT NULL DEFAULT ''"); err != nil {
+			log.Fatal(err)
+		}
 	}
 }
