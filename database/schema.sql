@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS students (
 	blood_group   TEXT    NOT NULL DEFAULT '',
 	phone         TEXT    NOT NULL DEFAULT '',
 	address       TEXT    NOT NULL DEFAULT '',
+	password      TEXT    NOT NULL DEFAULT '',  -- salted hash; empty means the roll number is the password
 	UNIQUE (class, section, class_roll)
 );
 
@@ -72,6 +73,13 @@ CREATE TABLE IF NOT EXISTS messages (
 
 CREATE TABLE IF NOT EXISTS sessions (
 	token      TEXT PRIMARY KEY,
+	created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- students who are logged in to the student portal
+CREATE TABLE IF NOT EXISTS student_sessions (
+	token      TEXT PRIMARY KEY,
+	student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
 	created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
