@@ -73,7 +73,7 @@
 
   // explain the common problems in plain words
   function loginError(err) {
-    if (err.status === 404) return "The Go server is running old code. Stop it with Ctrl+C, then run \"go run .\" again.";
+    if (err.status === 404) return "An old copy of the server is still running at this address. Look at the terminal where you ran \"go run .\": it shows the address to open (for example http://localhost:8081). Or restart your computer and run \"go run .\" again.";
     if (!err.status || err.status === 405) return "Can't reach the Go server. Start it with \"go run .\" in the backend folder and open http://localhost:8080";
     return err.message;
   }
