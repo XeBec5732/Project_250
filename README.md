@@ -9,18 +9,6 @@ A school website with a built-in **Student Management System**, made for CSE Pro
 > Student project, not the official school website. All students, parents, teachers, marks,
 > phone numbers and emails are made-up demo data.
 
-![Home page](screenshots/1-home.jpg)
-
-| Student list | Student profile and marksheet |
-|---|---|
-| ![Students](screenshots/5-students.jpg) | ![Profile](screenshots/6-student-profile.jpg) |
-
-| Student login | Student portal |
-|---|---|
-| ![Student login](screenshots/8-student-login.jpg) | ![Student portal](screenshots/9-student-portal.jpg) |
-
-More screenshots are in the [`screenshots/`](screenshots) folder.
-
 ## How to run
 
 You only need **Go 1.24 or newer** ([download](https://go.dev/dl/)).
@@ -42,6 +30,9 @@ To start again with fresh demo data, stop the server, delete the `backend/data` 
 |---|---|---|
 | Student | roll number, e.g. `090201` | the same roll number, e.g. `090201` (students can change it after logging in) |
 | Teacher / admin | `admin` | `admin123` |
+
+> **After `git pull`, restart the server** (Ctrl+C, then `go run .` again). Go does not reload new
+> code by itself, so new features such as the student login won't work until you restart it.
 
 With Docker instead: `docker compose up --build`, then open http://localhost:8080
 
@@ -107,12 +98,13 @@ The roll number is **class code + section code + roll in the section**:
 GPA is the average of the subject points. One F in any subject makes the GPA 0.00.
 Class position is ranked by GPA, then by total marks.
 
-## The school photo
+## Pictures
 
-The background now shows a drawn picture of a school building
-(`frontend/images/school-illustration.svg`). To use a real photo, save it as
-**`frontend/images/school.jpg`**. The home page, the About section and the login page pick it up
-automatically, with no code changes. A wide photo (at least 1920 × 1080) looks best.
+- `frontend/images/school.jpg`: the school photo behind the home page, the About section and the login page
+- `frontend/images/logo.jpg`: the school logo in the header and footer
+- `frontend/images/favicon.png`: the small logo in the browser tab
+
+To change a picture, replace the file and keep the same name.
 
 ## Folders
 
@@ -129,7 +121,7 @@ frontend/               the website
   js/home.js            home page
   js/dashboard.js       management system
   js/student.js         student portal
-  images/               crest (logo), school picture
+  images/               school logo and photo
 backend/                the Go server
   main.go               starts the server and lists every route
   database.go           opens SQLite and runs the .sql files
@@ -141,7 +133,6 @@ backend/                the Go server
 database/
   schema.sql            all the tables
   seed.sql              demo data: 80 students, marks, teachers, notices
-screenshots/            pictures of the website
 ```
 
 ## Database tables
