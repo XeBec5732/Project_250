@@ -3,7 +3,9 @@ package main
 import (
 	"database/sql"
 	"log"
+	"net"
 	"net/http"
+	"strconv"
 	"time"
 )
 
@@ -59,10 +61,35 @@ func main() {
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) { sendError(w, 404, "Not found") })
 	mux.Handle("/", http.FileServer(http.Dir(getEnv("FRONTEND_DIR", "../frontend"))))
 
-	addr := ":" + getEnv("PORT", "8080")
-	log.Println("St. Joseph's High School website running at http://localhost" + addr)
-	server := &http.Server{Addr: addr, Handler: logRequests(mux), ReadHeaderTimeout: 10 * time.Second}
-	log.Fatal(server.ListenAndServe())
+	listener, port := listen(getEnv("PORT", "8080"))
+	log.Println("==================================================================")
+	log.Println("  St. Joseph's High School website is running.")
+	log.Println("  Open this address in your browser:  http://localhost:" + port)
+	log.Println("==================================================================")
+	server := &http.Server{Handler: logRequests(mux), ReadHeaderTimeout: 10 * time.Second}
+	log.Fatal(server.Serve(listener))
+}
+
+// listen opens the port. If it is busy (usually an old copy of this server that is
+// still running in the background), it tries the next ports so the new code still starts.
+func listen(port string) (net.Listener, string) {
+	first, err := strconv.Atoi(port)
+	if err != nil {
+		log.Fatal("PORT must be a number")
+	}
+	for p := first; p < first+20; p++ {
+		l, err := net.Listen("tcp", ":"+strconv.Itoa(p))
+		if err == nil {
+			if p != first {
+				log.Printf("NOTE: port %d is busy, most likely an OLD copy of this server is still running.", first)
+				log.Printf("      This new copy uses port %d instead. Do not use http://localhost:%d (that is the old one).", p, first)
+				log.Println("      To stop the old copy: restart the computer, or on Windows run:  taskkill /F /IM sjhs.exe")
+			}
+			return l, strconv.Itoa(p)
+		}
+	}
+	log.Fatalf("ports %d to %d are all busy", first, first+19)
+	return nil, ""
 }
 
 func logRequests(next http.Handler) http.Handler {
