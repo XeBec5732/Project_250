@@ -1,67 +1,81 @@
--- St. Joseph's High School website - database tables
--- The Go server runs this file automatically the first time it starts.
+-- St. Joseph's High School: database tables (SQLite)
+-- The Go server runs this file when it starts (every table uses IF NOT EXISTS).
 
--- Admin accounts
-CREATE TABLE admins (
-    id            SERIAL PRIMARY KEY,
-    username      TEXT UNIQUE NOT NULL,
-    password_hash TEXT NOT NULL
+CREATE TABLE IF NOT EXISTS students (
+	id            INTEGER PRIMARY KEY AUTOINCREMENT,
+	roll          TEXT    NOT NULL UNIQUE,  -- class code + section code + roll, e.g. 090103
+	name          TEXT    NOT NULL,
+	class         INTEGER NOT NULL CHECK (class BETWEEN 3 AND 10),
+	section       INTEGER NOT NULL CHECK (section IN (1, 2)),
+	class_roll    INTEGER NOT NULL,
+	gender        TEXT    NOT NULL DEFAULT 'Male',
+	date_of_birth TEXT    NOT NULL DEFAULT '',
+	religion      TEXT    NOT NULL DEFAULT '',
+	father_name   TEXT    NOT NULL DEFAULT '',
+	mother_name   TEXT    NOT NULL DEFAULT '',
+	blood_group   TEXT    NOT NULL DEFAULT '',
+	phone         TEXT    NOT NULL DEFAULT '',
+	address       TEXT    NOT NULL DEFAULT '',
+	UNIQUE (class, section, class_roll)
 );
 
--- Teachers shown on the Teachers page
-CREATE TABLE teachers (
-    id            SERIAL PRIMARY KEY,
-    name          TEXT NOT NULL,
-    designation   TEXT NOT NULL,
-    subject       TEXT NOT NULL,
-    qualification TEXT DEFAULT ''
+CREATE TABLE IF NOT EXISTS exams (
+	id    INTEGER PRIMARY KEY AUTOINCREMENT,
+	name  TEXT NOT NULL,
+	held  TEXT NOT NULL          -- month and year, e.g. "June 2026"
 );
 
--- Co-curricular activities (clubs, sports, cultural programmes)
-CREATE TABLE activities (
-    id          SERIAL PRIMARY KEY,
-    title       TEXT NOT NULL,
-    category    TEXT NOT NULL,
-    description TEXT DEFAULT '',
-    schedule    TEXT DEFAULT ''      -- for example "Every Thursday, 2 pm"
+CREATE TABLE IF NOT EXISTS marks (
+	student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+	exam_id    INTEGER NOT NULL REFERENCES exams(id)    ON DELETE CASCADE,
+	subject    TEXT    NOT NULL,
+	obtained   INTEGER NOT NULL CHECK (obtained BETWEEN 0 AND 100),
+	PRIMARY KEY (student_id, exam_id, subject)
 );
 
--- Notice board
-CREATE TABLE notices (
-    id         SERIAL PRIMARY KEY,
-    title      TEXT NOT NULL,
-    body       TEXT DEFAULT '',
-    important  BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMP DEFAULT NOW()
+CREATE TABLE IF NOT EXISTS teachers (
+	id          INTEGER PRIMARY KEY AUTOINCREMENT,
+	name        TEXT NOT NULL,
+	designation TEXT NOT NULL,
+	subject     TEXT NOT NULL,
+	qualification TEXT NOT NULL,
+	email       TEXT NOT NULL DEFAULT ''
 );
 
--- Students. student_id is the ID they type on the login page (example: 2026001)
-CREATE TABLE students (
-    id            SERIAL PRIMARY KEY,
-    student_id    TEXT UNIQUE NOT NULL,
-    name          TEXT NOT NULL,
-    class         INT NOT NULL CHECK (class BETWEEN 1 AND 10),
-    section       TEXT NOT NULL,
-    roll          INT NOT NULL,
-    guardian      TEXT DEFAULT '',
-    phone         TEXT DEFAULT '',
-    password_hash TEXT DEFAULT ''
+CREATE TABLE IF NOT EXISTS notices (
+	id        INTEGER PRIMARY KEY AUTOINCREMENT,
+	title     TEXT NOT NULL,
+	body      TEXT NOT NULL,
+	category  TEXT NOT NULL,     -- Exam, Holiday, Event, Admission, General
+	posted_on TEXT NOT NULL,     -- YYYY-MM-DD
+	important INTEGER NOT NULL DEFAULT 0
 );
 
--- Marks of one student, in one subject, in one exam
-CREATE TABLE results (
-    id         SERIAL PRIMARY KEY,
-    student_id INT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
-    exam       TEXT NOT NULL,        -- for example "Half Yearly 2026"
-    subject    TEXT NOT NULL,
-    marks      INT NOT NULL CHECK (marks BETWEEN 0 AND 100),
-    UNIQUE (student_id, exam, subject)
+CREATE TABLE IF NOT EXISTS admissions (
+	id           INTEGER PRIMARY KEY AUTOINCREMENT,
+	student_name TEXT NOT NULL,
+	class        INTEGER NOT NULL,
+	parent_name  TEXT NOT NULL,
+	phone        TEXT NOT NULL,
+	message      TEXT NOT NULL DEFAULT '',
+	created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- Login sessions. The token is saved in a cookie in the browser.
-CREATE TABLE sessions (
-    token      TEXT PRIMARY KEY,
-    role       TEXT NOT NULL,        -- 'admin' or 'student'
-    user_id    INT NOT NULL,
-    expires_at TIMESTAMP NOT NULL
+CREATE TABLE IF NOT EXISTS messages (
+	id         INTEGER PRIMARY KEY AUTOINCREMENT,
+	name       TEXT NOT NULL,
+	email      TEXT NOT NULL,
+	subject    TEXT NOT NULL DEFAULT '',
+	message    TEXT NOT NULL,
+	created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+	token      TEXT PRIMARY KEY,
+	created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+	key   TEXT PRIMARY KEY,
+	value TEXT NOT NULL
 );
