@@ -15,6 +15,10 @@ A school website with a built-in **Student Management System**, made for CSE Pro
 |---|---|
 | ![Students](screenshots/5-students.jpg) | ![Profile](screenshots/6-student-profile.jpg) |
 
+| Student login | Student portal |
+|---|---|
+| ![Student login](screenshots/8-student-login.jpg) | ![Student portal](screenshots/9-student-portal.jpg) |
+
 More screenshots are in the [`screenshots/`](screenshots) folder.
 
 ## How to run
@@ -32,7 +36,12 @@ The first time it runs, the server creates `backend/data/school.db`, makes the t
 `database/schema.sql` and loads the demo data from `database/seed.sql`.
 To start again with fresh demo data, stop the server, delete the `backend/data` folder and run it again.
 
-**Login for the Student Management System:** username `admin`, password `admin123`
+**Logins** (click **Login** at the top right of the home page):
+
+| Who | ID | Password |
+|---|---|---|
+| Student | roll number, e.g. `090201` | the same roll number, e.g. `090201` (students can change it after logging in) |
+| Teacher / admin | `admin` | `admin123` |
 
 With Docker instead: `docker compose up --build`, then open http://localhost:8080
 
@@ -49,7 +58,13 @@ With Docker instead: `docker compose up --build`, then open http://localhost:808
 - **Check result:** type a roll number (for example `090103`) to see the marksheets of previous exams
 - **Visitor counter** in the footer (each browser is counted once a day)
 
-**Student Management System** (`login.html` → `dashboard.html`)
+**Student portal** (`login.html` → `student.html`)
+- Every student logs in with their roll number. The first password is the roll number too
+- Shows the student's own details (parents, blood group, date of birth, phone, address)
+- Marksheets of every previous exam with grade, GPA and class position, plus a GPA progress bar
+- Change password (at least 6 characters), print the marksheet
+
+**Student Management System for teachers** (`login.html` → `dashboard.html`)
 - Overview: number of students, average GPA, pass rate, GPA chart per class, grade distribution and blood groups
 - Students: filter by class and section, search by name, roll, parent name or blood group
 - Student profile: father's and mother's name, blood group, date of birth, phone, address,
@@ -104,13 +119,16 @@ automatically, with no code changes. A wide photo (at least 1920 × 1080) looks 
 ```
 frontend/               the website
   index.html            home page
-  login.html            login for the management system
+  login.html            login page (student tab and teacher tab)
+  student.html          student portal
   dashboard.html        Student Management System
   css/style.css         colours, fonts and layout for all pages
   css/dashboard.css     extra styles for the dashboard
+  css/student.css       extra styles for the student portal
   js/common.js          shared code: API calls, grades, marksheet, popups
   js/home.js            home page
   js/dashboard.js       management system
+  js/student.js         student portal
   images/               crest (logo), school picture
 backend/                the Go server
   main.go               starts the server and lists every route
@@ -118,6 +136,7 @@ backend/                the Go server
   results.go            grades, GPA, pass/fail and class position
   handlers.go           all the API handlers
   auth.go               admin login (hashed password + session cookie)
+  student_auth.go       student login, student portal data, change password
   helpers.go            JSON helpers, .env reader, grade table
 database/
   schema.sql            all the tables
@@ -129,7 +148,7 @@ screenshots/            pictures of the website
 
 | Table | What it stores |
 |---|---|
-| `students` | roll, name, class, section, class roll, gender, date of birth, religion, father, mother, blood group, phone, address |
+| `students` | roll, name, class, section, class roll, gender, date of birth, religion, father, mother, blood group, phone, address, password hash |
 | `exams` | exam name and when it was held |
 | `marks` | marks of one student in one subject of one exam |
 | `teachers` | name, designation, subject, qualification |
@@ -137,6 +156,7 @@ screenshots/            pictures of the website
 | `admissions` | admission enquiries from the home page |
 | `messages` | contact form messages |
 | `sessions` | logged-in admins |
+| `student_sessions` | logged-in students |
 | `settings` | visitor count and the admin password hash |
 
 ## API
@@ -149,6 +169,9 @@ screenshots/            pictures of the website
 | GET | `/api/results/{roll}` | anyone (marks only, no private details) |
 | POST | `/api/admissions`, `/api/messages` | anyone |
 | POST | `/api/login`, `/api/logout` · GET `/api/me` | anyone |
+| POST | `/api/student/login`, `/api/student/logout` | anyone |
+| GET | `/api/student/me` | logged-in student (only their own data) |
+| POST | `/api/student/password` | logged-in student |
 | GET | `/api/dashboard`, `/api/exams`, `/api/inbox` | admin |
 | GET / POST | `/api/students?class=&section=&q=` | admin |
 | GET / PUT / DELETE | `/api/students/{roll}` | admin |
