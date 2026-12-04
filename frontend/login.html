@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in · Student Management · St. Joseph's High School</title>
+  <link rel="icon" href="images/crest.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="login-page">
+  <section class="login-art">
+    <a class="brand" href="index.html">
+      <img src="images/crest.svg" alt="">
+      <span><strong>St. Joseph's High School</strong><small>Khulna · Est. 1940</small></span>
+    </a>
+    <div>
+      <h1>Student <em>Management</em> System</h1>
+      <p>Every student's profile, parents, blood group and marksheets in one place, from Class 3 to Class 10.</p>
+    </div>
+    <div class="login-points">
+      <span>80 students</span><span>8 classes · 2 sections</span><span>Marksheets &amp; GPA</span>
+    </div>
+  </section>
+
+  <section class="login-side">
+    <div>
+      <a class="back-link" href="index.html">← Back to the website</a>
+      <form class="card login-card" id="loginForm">
+        <h2>Welcome back</h2>
+        <p>Log in as a teacher or office admin.</p>
+        <div class="field"><label for="username">Username</label><input id="username" autocomplete="username" required></div>
+        <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-navy" type="submit">Log in</button>
+        <p class="form-status" id="loginStatus" role="alert"></p>
+        <div class="demo-login">Demo login: username <code>admin</code>, password <code>admin123</code></div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<script src="js/common.js"></script>
+<script>
+  // already logged in? go straight to the dashboard
+  api("/me").then(() => location.replace("dashboard.html")).catch(() => {});
+
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const status = document.getElementById("loginStatus");
+    try {
+      await api("/login", { method: "POST", body: {
+        username: document.getElementById("username").value.trim(),
+        password: document.getElementById("password").value,
+      }});
+      location.href = "dashboard.html";
+    } catch (err) {
+      setStatus(status, err.message, false);
+    }
+  });
+</script>
+</body>
+</html>
