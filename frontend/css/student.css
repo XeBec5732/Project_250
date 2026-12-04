@@ -1,0 +1,67 @@
+/* Student portal (used together with style.css and dashboard.css) */
+
+.portal-bar {
+  background: radial-gradient(circle at 0 0, rgba(44, 79, 184, 0.55), transparent 50%), linear-gradient(90deg, var(--navy-900), var(--navy-950));
+  padding: 14px 0; color: #fff;
+}
+.portal-nav { display: flex; align-items: center; gap: 22px; }
+.portal-link { color: rgba(255, 255, 255, 0.8); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+.portal-link:hover { color: var(--gold); }
+
+.portal { padding: 32px 0 60px; }
+
+.warn {
+  display: flex; gap: 12px; align-items: center; padding: 14px 18px; border-radius: 14px; margin-bottom: 22px;
+  background: var(--gold-soft); border: 1px solid #f6d58d; color: #7a5208; font-weight: 600; font-size: 0.92rem;
+}
+.warn svg { width: 22px; height: 22px; flex: none; }
+.warn a { color: inherit; }
+
+.welcome {
+  display: flex; align-items: center; gap: 24px; padding: 30px 34px; border-radius: 24px; color: #fff; margin-bottom: 24px;
+  position: relative; overflow: hidden; flex-wrap: wrap;
+  background:
+    radial-gradient(circle at 100% 0, rgba(242, 179, 61, 0.35), transparent 45%),
+    linear-gradient(135deg, var(--navy-700), var(--navy-950));
+  box-shadow: var(--shadow-lg);
+}
+.welcome::after { content: ""; position: absolute; width: 240px; height: 240px; right: 30%; bottom: -150px; border-radius: 50%; border: 36px solid rgba(255, 255, 255, 0.05); }
+.welcome .avatar { width: 92px; height: 92px; font-size: 2rem; margin: 0; border-color: rgba(255, 255, 255, 0.25); }
+.welcome-text { flex: 1; min-width: 240px; position: relative; z-index: 1; }
+.welcome .hello { margin: 0; color: var(--gold); font-weight: 700; font-size: 0.9rem; letter-spacing: 0.04em; }
+.welcome h1 { font-size: clamp(1.8rem, 3vw, 2.4rem); margin: 2px 0 4px; font-weight: 600; }
+.welcome-stats { display: flex; gap: 12px; position: relative; z-index: 1; }
+.welcome-stats div { min-width: 104px; padding: 14px 18px; border-radius: 16px; text-align: center; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.16); backdrop-filter: blur(8px); }
+.welcome-stats b { display: block; font-family: var(--font-head); font-size: 1.8rem; line-height: 1.1; }
+.welcome-stats span { white-space: nowrap; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.7); font-weight: 700; }
+
+.portal-grid { display: grid; grid-template-columns: 330px 1fr; gap: 24px; align-items: start; }
+.portal-main { display: grid; gap: 24px; min-width: 0; }
+.muted-note { margin: 16px 0 0; font-size: 0.85rem; color: var(--muted); }
+
+.progress-row { display: grid; grid-template-columns: 220px 1fr 50px; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.progress-row:last-child { border-bottom: 0; }
+.progress-row span { font-weight: 700; color: var(--navy-900); font-size: 0.92rem; }
+.progress-row small { display: block; font-weight: 600; color: var(--muted); font-size: 0.78rem; }
+.progress-row .track { height: 14px; border-radius: 99px; background: var(--cream-2); overflow: hidden; }
+.progress-row .track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffd27a, var(--gold-deep)); animation: growx 1s ease both; transform-origin: left; }
+.progress-row b { text-align: right; font-family: var(--font-head); font-size: 1.15rem; color: var(--navy-900); }
+
+@media (max-width: 900px) {
+  .portal-grid { grid-template-columns: 1fr; }
+  .welcome { padding: 24px; }
+  .welcome-stats { width: 100%; }
+  .welcome-stats div { flex: 1; min-width: 0; padding: 12px 8px; }
+  .welcome-stats span { font-size: 0.62rem; letter-spacing: 0.04em; }
+  .portal-link { display: none; }
+  .portal-nav .brand { margin-right: auto; }
+  .progress-row { grid-template-columns: 1fr 50px; }
+  .progress-row .track { grid-column: 1 / -1; grid-row: 2; }
+}
+
+@media print {
+  .portal-bar, .no-print, .toast { display: none !important; }
+  body.app-body > *:not(.modal) { display: block !important; }
+  .portal-grid { grid-template-columns: 1fr; }
+  .welcome { box-shadow: none; }
+}

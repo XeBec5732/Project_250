@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My results · St. Joseph's High School</title>
+  <link rel="icon" href="images/crest.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/student.css">
+</head>
+<body class="app-body">
+
+<header class="portal-bar">
+  <div class="container portal-nav">
+    <a class="brand" href="index.html">
+      <img src="images/crest.svg" alt="">
+      <span><strong>St. Joseph's High School</strong><small>Student portal</small></span>
+    </a>
+    <a class="portal-link" href="index.html">Home page</a>
+    <button class="btn btn-glass btn-sm" id="logoutBtn">Log out</button>
+  </div>
+</header>
+
+<main class="container portal" id="portal">
+  <div class="loading"><div class="spinner"></div>Loading your profile…</div>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/common.js"></script>
+<script src="js/student.js"></script>
+</body>
+</html>
