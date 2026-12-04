@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Log in · St. Joseph's High School</title>
-  <link rel="icon" href="images/crest.svg" type="image/svg+xml">
+  <link rel="icon" href="images/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
 <div class="login-page">
   <section class="login-art">
     <a class="brand" href="index.html">
-      <img src="images/crest.svg" alt="">
+      <img src="images/logo.jpg" alt="St. Joseph's High School logo">
       <span><strong>St. Joseph's High School</strong><small>Khulna · Est. 1940</small></span>
     </a>
     <div>
@@ -71,6 +71,13 @@
   api("/student/me").then(() => location.replace("student.html")).catch(() => {});
   api("/me").then(() => location.replace("dashboard.html")).catch(() => {});
 
+  // explain the common problems in plain words
+  function loginError(err) {
+    if (err.status === 404) return "The Go server is running old code. Stop it with Ctrl+C, then run \"go run .\" again.";
+    if (!err.status || err.status === 405) return "Can't reach the Go server. Start it with \"go run .\" in the backend folder and open http://localhost:8080";
+    return err.message;
+  }
+
   const forms = { student: document.getElementById("studentForm"), admin: document.getElementById("adminForm") };
   function showTab(role) {
     document.querySelectorAll(".login-tabs .tab").forEach((t) => t.classList.toggle("active", t.dataset.role === role));
@@ -90,7 +97,7 @@
       }});
       location.href = "student.html";
     } catch (err) {
-      setStatus(forms.student.querySelector(".form-status"), err.message, false);
+      setStatus(forms.student.querySelector(".form-status"), loginError(err), false);
     }
   });
 
@@ -103,7 +110,7 @@
       }});
       location.href = "dashboard.html";
     } catch (err) {
-      setStatus(forms.admin.querySelector(".form-status"), err.message, false);
+      setStatus(forms.admin.querySelector(".form-status"), loginError(err), false);
     }
   });
 </script>
