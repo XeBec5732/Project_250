@@ -19,7 +19,7 @@ func studentLogin(w http.ResponseWriter, r *http.Request) {
 		sendError(w, 400, "Invalid request")
 		return
 	}
-	form.Roll = strings.TrimSpace(form.Roll)
+	form.Roll = normalizeRoll(form.Roll)
 
 	var id int
 	var name, saved string
@@ -43,9 +43,19 @@ func studentLogin(w http.ResponseWriter, r *http.Request) {
 // an empty saved password means the student never changed it, so the roll number works
 func studentPasswordOK(roll, password, saved string) bool {
 	if saved == "" {
-		return password == roll
+		return normalizeRoll(password) == roll
 	}
 	return checkPassword(password, saved)
+}
+
+// normalizeRoll removes spaces and puts back a missing first zero,
+// so "90201" or " 090201 " both become "090201".
+func normalizeRoll(roll string) string {
+	roll = strings.TrimSpace(roll)
+	if len(roll) == 5 && strings.Trim(roll, "0123456789") == "" {
+		roll = "0" + roll
+	}
+	return roll
 }
 
 func studentLogout(w http.ResponseWriter, r *http.Request) {
