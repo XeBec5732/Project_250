@@ -65,3 +65,8 @@
   .portal-grid { grid-template-columns: 1fr; }
   .welcome { box-shadow: none; }
 }
+
+/* ---------- Dark theme ---------- */
+html[data-theme="dark"] .progress-row span,
+html[data-theme="dark"] .progress-row b { color: #e3e7f1; }
+html[data-theme="dark"] .warn { border-color: #5c4a1c; color: #f0cf8a; }

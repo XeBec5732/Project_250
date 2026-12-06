@@ -550,3 +550,65 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .modal-box { box-shadow: none; max-height: none; }
   body > *:not(.modal) { display: none !important; }
 }
+
+/* ---------- Theme button + dark theme (html[data-theme="dark"], set by js/theme.js) ---------- */
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: 6px; padding: 0.5em 0.95em; border-radius: 999px; cursor: pointer;
+  font-weight: 700; font-size: 0.85rem; background: var(--paper); color: var(--navy-800); border: 1.5px solid var(--line);
+}
+.theme-toggle svg { width: 16px; height: 16px; }
+.theme-toggle:hover { border-color: var(--gold-deep); color: var(--gold-deep); }
+.portal-bar .theme-toggle { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+.topbar .theme-toggle span { display: none; }
+.theme-toggle.floating { position: fixed; left: 20px; bottom: 20px; z-index: 60; box-shadow: var(--shadow); }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #141c30;
+  --cream: #0c1222;
+  --cream-2: #1b2540;
+  --ink: #e3e7f1;
+  --muted: #9aa6c0;
+  --line: #283452;
+  --gold-soft: #2e2611;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+html[data-theme="dark"] .card { border-color: var(--line); }
+html[data-theme="dark"] .theme-toggle { color: var(--gold); }
+html[data-theme="dark"] .portal-bar .theme-toggle { color: #fff; }
+html[data-theme="dark"] .btn-ghost,
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .field label,
+html[data-theme="dark"] .summary b,
+html[data-theme="dark"] .form-card h3,
+html[data-theme="dark"] .notice h3,
+html[data-theme="dark"] .level h3,
+html[data-theme="dark"] .teacher h3,
+html[data-theme="dark"] .section-head h2,
+html[data-theme="dark"] .filter:hover,
+html[data-theme="dark"] .login-card h2,
+html[data-theme="dark"] .tab.active,
+html[data-theme="dark"] .back-link:hover { color: #e3e7f1; }
+html[data-theme="dark"] .tab.active { background: var(--navy-700); }
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .field textarea { background: #0e1528; }
+html[data-theme="dark"] .field input:focus,
+html[data-theme="dark"] .field select:focus,
+html[data-theme="dark"] .field textarea:focus { background: #111a30; box-shadow: 0 0 0 4px rgba(91, 141, 239, 0.2); border-color: var(--sky); }
+html[data-theme="dark"] .demo-login { color: #f0cf8a; }
+html[data-theme="dark"] .demo-login code { background: rgba(255, 255, 255, 0.1); }
+html[data-theme="dark"] .summary .gpa { background: linear-gradient(135deg, #2e2611, #3d3014); border-color: #5c4a1c; }
+html[data-theme="dark"] .form-status.err { color: #ff8f80; }
+html[data-theme="dark"] .g-Ap { background: #12301f; color: #7ee2b0; }
+html[data-theme="dark"] .g-A { background: #172440; color: #9dbcff; }
+html[data-theme="dark"] .g-Am { background: #231c40; color: #c3b4ff; }
+html[data-theme="dark"] .g-B { background: #33280f; color: #f0c36a; }
+html[data-theme="dark"] .g-C { background: #3a2412; color: #f5a868; }
+html[data-theme="dark"] .g-D { background: #3d1a16; color: #ff9a8a; }
+html[data-theme="dark"] .tag-Exam { background: #172440; color: #9dbcff; }
+html[data-theme="dark"] .tag-Admission { background: #33280f; color: #f0c36a; }
+html[data-theme="dark"] .tag-Event { background: #10302b; color: #6fdcc8; }
+html[data-theme="dark"] .tag-Holiday { background: #3d1a16; color: #ff9a8a; }
+html[data-theme="dark"] .tag-General { background: #232b40; color: #b7c0d6; }
