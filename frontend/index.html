@@ -52,6 +52,7 @@
         <li><a href="#teachers">Teachers</a></li>
         <li><a href="#admission">Admission</a></li>
         <li><a href="#notice">Notice</a></li>
+        <li><a href="#gallery">Gallery</a></li>
         <li><a href="#contact">Contact</a></li>
         <li><a href="#result">Result</a></li>
       </ul>
@@ -128,6 +129,7 @@
           <li><a href="#admission">Admission 2027</a></li>
           <li><a href="#result">Check Result</a></li>
           <li><a href="#academics">Grading system</a></li>
+          <li><a href="#gallery">Photo gallery</a></li>
           <li><a href="login.html">Student Login</a></li>
           <li><a href="login.html?as=admin">Teacher Login</a></li>
           <li><a href="#contact">Contact</a></li>
@@ -269,6 +271,38 @@
   </div>
 </section>
 
+<!-- ============ Gallery ============ -->
+<section class="section section-grey" id="gallery">
+  <div class="container">
+    <h2 class="section-title">Photo Gallery</h2>
+    <p class="section-intro"><b>Moments from school life.</b> Sports, national days, scouting, prize giving and other events. Click a photo to see it bigger.</p>
+    <div class="filters" id="galleryFilters" role="group" aria-label="Filter photos">
+      <button class="filter active" data-cat="all">All</button>
+      <button class="filter" data-cat="sports">Sports</button>
+      <button class="filter" data-cat="national">National Days</button>
+      <button class="filter" data-cat="scouts">Scouts</button>
+      <button class="filter" data-cat="prize">Prize Giving</button>
+      <button class="filter" data-cat="events">Events</button>
+    </div>
+    <div class="gallery-grid" id="galleryGrid">
+      <figure data-cat="sports"><a href="images/gallery/sports-day.jpg"><img src="images/gallery/sports-day.jpg" alt="Annual Sports Day 2025" loading="lazy"></a><figcaption><b>Annual Sports Day 2025</b>100 m race on the school field</figcaption></figure>
+      <figure data-cat="sports"><a href="images/gallery/football-final.jpg"><img src="images/gallery/football-final.jpg" alt="Inter-House Football Final" loading="lazy"></a><figcaption><b>Inter-House Football Final</b>Blue House vs Red House</figcaption></figure>
+      <figure data-cat="sports"><a href="images/gallery/cricket.jpg"><img src="images/gallery/cricket.jpg" alt="Junior Cricket Tournament" loading="lazy"></a><figcaption><b>Junior Cricket Tournament</b>Class 6 – 8 teams</figcaption></figure>
+      <figure data-cat="national"><a href="images/gallery/victory-day.jpg"><img src="images/gallery/victory-day.jpg" alt="Victory Day, 16 December" loading="lazy"></a><figcaption><b>Victory Day – 16 December</b>Flag hoisting and parade</figcaption></figure>
+      <figure data-cat="national"><a href="images/gallery/independence-day.jpg"><img src="images/gallery/independence-day.jpg" alt="Independence Day, 26 March" loading="lazy"></a><figcaption><b>Independence Day – 26 March</b>March past by the students</figcaption></figure>
+      <figure data-cat="national"><a href="images/gallery/mother-language-day.jpg"><img src="images/gallery/mother-language-day.jpg" alt="International Mother Language Day" loading="lazy"></a><figcaption><b>Int. Mother Language Day</b>Floral tribute at the Shaheed Minar</figcaption></figure>
+      <figure data-cat="scouts"><a href="images/gallery/scout-camp.jpg"><img src="images/gallery/scout-camp.jpg" alt="Scout camp night" loading="lazy"></a><figcaption><b>Scout Camp Night</b>Campfire with the school scout troop</figcaption></figure>
+      <figure data-cat="scouts"><a href="images/gallery/scout-ceremony.jpg"><img src="images/gallery/scout-ceremony.jpg" alt="Scouts flag ceremony" loading="lazy"></a><figcaption><b>Scouts Flag Ceremony</b>Investiture of new scouts</figcaption></figure>
+      <figure data-cat="prize"><a href="images/gallery/prize-giving.jpg"><img src="images/gallery/prize-giving.jpg" alt="Annual prize giving ceremony" loading="lazy"></a><figcaption><b>Annual Prize Giving</b>Prizes for academics and sports</figcaption></figure>
+      <figure data-cat="prize"><a href="images/gallery/toppers.jpg"><img src="images/gallery/toppers.jpg" alt="Felicitation of SSC toppers" loading="lazy"></a><figcaption><b>Felicitation of SSC Toppers</b>GPA 5.00 achievers honoured</figcaption></figure>
+      <figure data-cat="events"><a href="images/gallery/science-fair.jpg"><img src="images/gallery/science-fair.jpg" alt="Science Fair 2025" loading="lazy"></a><figcaption><b>Science Fair 2025</b>Projects by Class 8 – 10 students</figcaption></figure>
+      <figure data-cat="events"><a href="images/gallery/cultural-programme.jpg"><img src="images/gallery/cultural-programme.jpg" alt="Cultural programme" loading="lazy"></a><figcaption><b>Cultural Programme</b>Songs, dance and recitation</figcaption></figure>
+      <figure data-cat="events"><a href="images/gallery/christmas.jpg"><img src="images/gallery/christmas.jpg" alt="Christmas celebration" loading="lazy"></a><figcaption><b>Christmas Celebration</b>Carol singing and decorations</figcaption></figure>
+    </div>
+    <p class="gallery-note">* These are sample pictures. Real photos of school activities will be added soon.</p>
+  </div>
+</section>
+
 <!-- ============ Contact ============ -->
 <section class="section" id="contact">
   <div class="container">
@@ -323,6 +357,7 @@
         <li><a href="#academics">Academics</a></li>
         <li><a href="#teachers">Teachers</a></li>
         <li><a href="#notice">Notice</a></li>
+        <li><a href="#gallery">Gallery</a></li>
       </ul>
     </div>
     <div>
@@ -352,6 +387,19 @@
 <!-- ============ Result popup ============ -->
 <div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
   <div class="modal-box" id="resultBox"></div>
+</div>
+
+<!-- ============ Gallery popup ============ -->
+<div class="modal" id="photoModal" role="dialog" aria-modal="true" aria-label="Photo">
+  <div class="photo-box">
+    <button class="modal-close" data-close aria-label="Close">&times;</button>
+    <img id="photoImg" src="" alt="">
+    <div class="photo-bar">
+      <button type="button" id="photoPrev" aria-label="Previous photo">&#8249; Prev</button>
+      <p id="photoCaption"></p>
+      <button type="button" id="photoNext" aria-label="Next photo">Next &#8250;</button>
+    </div>
+  </div>
 </div>
 
 <script src="js/common.js"></script>

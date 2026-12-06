@@ -1,4 +1,4 @@
-// Home page: notices, teachers, stats, result checker, forms and the visitor counter.
+// Home page: notices, teachers, stats, result checker, gallery, forms and the visitor counter.
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -152,6 +152,39 @@ $("#rollForm").addEventListener("submit", (e) => {
 });
 document.querySelectorAll(".try-rolls button").forEach((b) =>
   b.addEventListener("click", () => { $("#rollInput").value = b.textContent; showResult(b.textContent); }));
+
+// ---------- Gallery: filter buttons and a simple photo viewer ----------
+const photos = [...document.querySelectorAll("#galleryGrid figure")];
+$("#galleryFilters").addEventListener("click", (e) => {
+  const btn = e.target.closest(".filter");
+  if (!btn) return;
+  $("#galleryFilters").querySelectorAll(".filter").forEach((b) => b.classList.toggle("active", b === btn));
+  photos.forEach((f) => { f.hidden = btn.dataset.cat !== "all" && f.dataset.cat !== btn.dataset.cat; });
+});
+
+const photoModal = $("#photoModal");
+let photoIndex = 0;
+function showPhoto(i) {
+  const visible = photos.filter((f) => !f.hidden);
+  photoIndex = (i + visible.length) % visible.length;
+  const fig = visible[photoIndex];
+  const img = fig.querySelector("img");
+  $("#photoImg").src = fig.querySelector("a").href;
+  $("#photoImg").alt = img.alt;
+  $("#photoCaption").innerHTML = fig.querySelector("figcaption").innerHTML;
+}
+photos.forEach((fig) => fig.querySelector("a").addEventListener("click", (e) => {
+  e.preventDefault();
+  showPhoto(photos.filter((f) => !f.hidden).indexOf(fig));
+  openModal(photoModal);
+}));
+$("#photoPrev").addEventListener("click", () => showPhoto(photoIndex - 1));
+$("#photoNext").addEventListener("click", () => showPhoto(photoIndex + 1));
+document.addEventListener("keydown", (e) => {
+  if (!photoModal.classList.contains("open")) return;
+  if (e.key === "ArrowLeft") showPhoto(photoIndex - 1);
+  if (e.key === "ArrowRight") showPhoto(photoIndex + 1);
+});
 
 // ---------- Forms ----------
 function hookForm(form, path, toBody) {
