@@ -129,7 +129,7 @@ Class position is ranked by GPA, then by total marks.
 - `frontend/images/school.jpg`: the school photo behind the home page, the About section and the login page
 - `frontend/images/logo.jpg`: the school logo in the header and footer
 - `frontend/images/favicon.png`: the small logo in the browser tab
-- `frontend/images/gallery/`: photos for the home page gallery. These are sample pictures for now; to use real photos, save them here with the same file names (or change the names and captions in the Gallery part of `frontend/index.html`)
+- `frontend/images/gallery/`: real photos of school life and national days in Bangladesh, from Wikimedia Commons. Each photo's photographer and licence (CC BY-SA, CC BY or public domain) is shown under it on the page; keep those credits if you reuse the photos. To use your own school's photos, save them here with the same file names and change the captions in the Gallery part of `frontend/index.html`
 
 To change a picture, replace the file and keep the same name.
 
