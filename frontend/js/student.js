@@ -29,7 +29,55 @@ $("#logoutBtn").addEventListener("click", async () => {
 
 api("/student/me").then(render).catch(() => location.replace("login.html"));
 
-function render({ student: s, results, default_password }) {
+// short names so the weekly table fits
+const SHORT = { "Bangladesh & Global Studies": "BGS", "Religion & Moral Education": "Religion", "Physical Education": "P.E.", "Mathematics": "Math" };
+
+function routineHTML(routine, s) {
+  if (!routine) return "";
+  const today = new Date().toLocaleDateString("en-GB", { weekday: "long" });
+  const todayRow = routine.days.find((d) => d.day === today);
+  const head = routine.periods.map((p) =>
+    `<th class="${p.break ? "rt-break" : ""}">${esc(p.label)}<small>${esc(p.time)}</small></th>`).join("");
+  const rows = routine.days.map((d) => {
+    let i = 0;
+    const tds = routine.periods.map((p) => {
+      if (p.break) return `<td class="rt-break" aria-label="Tiffin break">☕</td>`;
+      const slot = d.slots[i++];
+      return `<td title="${esc(slot.subject)} · ${esc(slot.teacher)}"><b>${esc(SHORT[slot.subject] || slot.subject)}</b><small>${esc(slot.teacher)}</small></td>`;
+    }).join("");
+    return `<tr class="${d.day === today ? "rt-today" : ""}"><th>${esc(d.day)}${d.day === today ? "<small>Today</small>" : ""}</th>${tds}</tr>`;
+  }).join("");
+
+  let todayList;
+  if (todayRow) {
+    let i = 0;
+    todayList = routine.periods.map((p) => {
+      if (p.break) return `<li class="rt-break-item"><span>${esc(p.time)}</span><b>Tiffin break</b></li>`;
+      const slot = todayRow.slots[i++];
+      return `<li><span>${esc(p.label)} · ${esc(p.time)}</span><b>${esc(slot.subject)}</b><small>${esc(slot.teacher)}</small></li>`;
+    }).join("");
+  }
+
+  return `
+    <section class="card panel" id="routine">
+      <div class="panel-head">
+        <h3>Class routine</h3>
+        <small>Class ${pad2(s.class)}, Section ${pad2(s.section)} · Sunday to Thursday</small>
+      </div>
+      <div class="rt-today-box">
+        <h4>${todayRow ? "Today, " + esc(today) : esc(today) + ": no classes today, enjoy the weekend!"}</h4>
+        ${todayRow ? `<ol class="rt-list">${todayList}</ol>` : ""}
+      </div>
+      <div class="table-wrap">
+        <table class="routine-table">
+          <thead><tr><th>Day</th>${head}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function render({ student: s, results, default_password, routine }) {
   const latest = results[0];
   const age = s.date_of_birth ? Math.floor((Date.now() - new Date(s.date_of_birth)) / 31557600000) : "";
   const row = (icon, label, value) => `<div class="info-row">${icon}<div><small>${label}</small><b>${esc(value) || "–"}</b></div></div>`;
@@ -83,6 +131,8 @@ function render({ student: s, results, default_password }) {
       </aside>
 
       <div class="portal-main">
+        ${routineHTML(routine, s)}
+
         <section class="card panel">
           <div class="panel-head">
             <h3>My marksheets</h3>

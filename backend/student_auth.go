@@ -94,7 +94,8 @@ func studentMe(w http.ResponseWriter, r *http.Request) {
 	}
 	var saved string
 	db.QueryRow("SELECT password FROM students WHERE id = ?", s.ID).Scan(&saved)
-	sendJSON(w, 200, map[string]any{"student": s, "results": results, "default_password": saved == ""})
+	sendJSON(w, 200, map[string]any{"student": s, "results": results, "default_password": saved == "",
+		"routine": classRoutine(s.Class, s.Section)})
 }
 
 func changeStudentPassword(w http.ResponseWriter, r *http.Request) {

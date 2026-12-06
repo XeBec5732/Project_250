@@ -60,6 +60,8 @@ With Docker instead: `docker compose up --build`, then open http://localhost:808
 **Student portal** (`login.html` → `student.html`)
 - Every student logs in with their roll number. The first password is the roll number too
 - Shows the student's own details (parents, blood group, date of birth, phone, address)
+- **Class routine:** the weekly timetable of their class and section (Sunday to Thursday, 6 periods and tiffin),
+  with today's classes and teachers shown on top
 - Marksheets of every previous exam with grade, GPA and class position, plus a GPA progress bar
 - Change password (at least 6 characters), print the marksheet
 
@@ -143,6 +145,7 @@ frontend/               the website
   css/style.css         colours, fonts and layout for the login, dashboard and student pages
   css/dashboard.css     extra styles for the dashboard
   css/student.css       extra styles for the student portal
+  css/classic.css       maroon + gold home page look for the login, student and dashboard pages, class routine
   js/common.js          shared code: API calls, grades, marksheet, popups
   js/theme.js           light / dark theme button (every page)
   js/home.js            home page
@@ -159,6 +162,7 @@ backend/                the Go server
   helpers.go            JSON helpers, .env reader, grade table
   chat.go               public chat and admin replies
   mail.go               sends reply emails (SMTP)
+  routine.go            weekly class routine for each class and section
 database/
   schema.sql            all the tables
   seed.sql              demo data: 80 students, marks, teachers, notices
