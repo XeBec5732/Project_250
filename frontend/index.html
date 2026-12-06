@@ -6,6 +6,7 @@
   <title>St. Joseph's High School, Khulna</title>
   <meta name="description" content="St. Joseph's High School, Khulna: academics, teachers, admission, notices and the Student Management System.">
   <link rel="icon" href="images/favicon.png" type="image/png">
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
@@ -21,6 +22,7 @@
     <div class="top-links">
       <a href="login.html">Student Login</a>
       <a href="login.html?as=admin">Teacher Login</a>
+      <button class="theme-toggle" type="button"></button>
     </div>
   </div>
 </div>
@@ -53,6 +55,7 @@
         <li><a href="#admission">Admission</a></li>
         <li><a href="#notice">Notice</a></li>
         <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#chat">Chat</a></li>
         <li><a href="#contact">Contact</a></li>
         <li><a href="#result">Result</a></li>
       </ul>
@@ -303,8 +306,28 @@
   </div>
 </section>
 
+<!-- ============ Chat ============ -->
+<section class="section" id="chat">
+  <div class="container">
+    <h2 class="section-title">Community Chat</h2>
+    <p class="section-intro"><b>Ask, share and talk with everyone.</b> Messages here are public, so everyone can read them, and the school office replies right below. Need a private answer? <a href="#contact">Message the admin</a> instead and the reply will come to your email.</p>
+    <div class="chat-box panel">
+      <div class="panel-head chat-head">Public chat <small id="chatInfo">Updates by itself</small></div>
+      <div class="chat-list" id="chatList" aria-live="polite"><div class="loading"><div class="spinner"></div>Loading chat…</div></div>
+      <form class="chat-form" id="chatForm">
+        <label class="sr-only" for="chatName">Your name</label>
+        <input id="chatName" name="name" maxlength="40" placeholder="Your name" autocomplete="name" required>
+        <label class="sr-only" for="chatText">Message</label>
+        <input id="chatText" name="message" maxlength="500" placeholder="Write a message for everyone…" autocomplete="off" required>
+        <button class="btn btn-maroon" type="submit">Send</button>
+      </form>
+      <p class="form-status chat-status" role="status"></p>
+    </div>
+  </div>
+</section>
+
 <!-- ============ Contact ============ -->
-<section class="section" id="contact">
+<section class="section section-grey" id="contact">
   <div class="container">
     <h2 class="section-title">Contact Us</h2>
     <p class="section-intro"><b>We'd love to hear from you.</b> Visit us, call the office or send a message. We usually reply within two working days.</p>
@@ -322,12 +345,12 @@
       </div>
 
       <form class="panel form-panel" id="contactForm">
-        <h3 class="panel-head">Send us a message</h3>
+        <h3 class="panel-head">Message the admin</h3>
         <div class="panel-body">
-          <p>Questions about admission, results or anything else.</p>
+          <p>A private message to the school office. Only the admin can read it, and the reply is sent to your email.</p>
           <div class="form-grid">
             <div class="field"><label for="c_name">Your name</label><input id="c_name" name="name" required></div>
-            <div class="field"><label for="c_email">Email</label><input id="c_email" name="email" type="email" required></div>
+            <div class="field"><label for="c_email">Your email (for the reply)</label><input id="c_email" name="email" type="email" required></div>
             <div class="field full"><label for="c_subject">Subject</label><input id="c_subject" name="subject"></div>
             <div class="field full"><label for="c_msg">Message</label><textarea id="c_msg" name="message" rows="6" required></textarea></div>
           </div>
@@ -358,6 +381,7 @@
         <li><a href="#teachers">Teachers</a></li>
         <li><a href="#notice">Notice</a></li>
         <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#chat">Chat</a></li>
       </ul>
     </div>
     <div>

@@ -135,12 +135,12 @@ func addAdmission(w http.ResponseWriter, r *http.Request) {
 
 func addMessage(w http.ResponseWriter, r *http.Request) {
 	var f struct{ Name, Email, Subject, Message string }
-	if readJSON(r, &f) != nil || strings.TrimSpace(f.Name) == "" || !strings.Contains(f.Email, "@") || strings.TrimSpace(f.Message) == "" {
+	if readJSON(r, &f) != nil || strings.TrimSpace(f.Name) == "" || validEmail(f.Email) == "" || strings.TrimSpace(f.Message) == "" {
 		sendError(w, 400, "Please fill in your name, a valid email and a message")
 		return
 	}
-	db.Exec("INSERT INTO messages (name, email, subject, message) VALUES (?, ?, ?, ?)", f.Name, f.Email, f.Subject, f.Message)
-	sendJSON(w, 201, map[string]string{"message": "Message sent. We will reply within two working days."})
+	db.Exec("INSERT INTO messages (name, email, subject, message) VALUES (?, ?, ?, ?)", f.Name, validEmail(f.Email), f.Subject, f.Message)
+	sendJSON(w, 201, map[string]string{"message": "Message sent. The admin's reply will come to your email."})
 }
 
 // publicResult lets anyone check a result with the roll number (no private details).
@@ -430,7 +430,9 @@ func dashboard(w http.ResponseWriter, r *http.Request) {
 	var teachers, admissions, messages int
 	db.QueryRow("SELECT COUNT(*) FROM teachers").Scan(&teachers)
 	db.QueryRow("SELECT COUNT(*) FROM admissions").Scan(&admissions)
-	db.QueryRow("SELECT COUNT(*) FROM messages").Scan(&messages)
+	db.QueryRow("SELECT COUNT(*) FROM messages WHERE reply = ''").Scan(&messages)
+	var chat int
+	db.QueryRow("SELECT COUNT(*) FROM chat WHERE reply = ''").Scan(&chat)
 
 	avg, rate := 0.0, 0.0
 	if total > 0 {
@@ -438,7 +440,7 @@ func dashboard(w http.ResponseWriter, r *http.Request) {
 	}
 	sendJSON(w, 200, map[string]any{
 		"students": total, "teachers": teachers, "avg_gpa": avg, "pass_rate": rate,
-		"admissions": admissions, "messages": messages,
+		"admissions": admissions, "messages": messages, "chat": chat, "mail_on": mailEnabled(),
 		"classes": classes, "grades": grades, "blood_groups": blood,
 	})
 }
@@ -456,12 +458,13 @@ func inbox(w http.ResponseWriter, r *http.Request) {
 	rows.Close()
 
 	messages := []map[string]any{}
-	rows, _ = db.Query("SELECT id, name, email, subject, message, created_at FROM messages ORDER BY id DESC")
+	rows, _ = db.Query("SELECT id, name, email, subject, message, reply, replied_at, created_at FROM messages ORDER BY id DESC")
 	for rows.Next() {
 		var id int
-		var name, email, subject, msg, at string
-		rows.Scan(&id, &name, &email, &subject, &msg, &at)
-		messages = append(messages, map[string]any{"id": id, "name": name, "email": email, "subject": subject, "message": msg, "created_at": at})
+		var name, email, subject, msg, reply, repliedAt, at string
+		rows.Scan(&id, &name, &email, &subject, &msg, &reply, &repliedAt, &at)
+		messages = append(messages, map[string]any{"id": id, "name": name, "email": email, "subject": subject, "message": msg,
+			"reply": reply, "replied_at": repliedAt, "created_at": at})
 	}
 	rows.Close()
 	sendJSON(w, 200, map[string]any{"admissions": admissions, "messages": messages})

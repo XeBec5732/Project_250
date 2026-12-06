@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Student Management · St. Joseph's High School</title>
   <link rel="icon" href="images/favicon.png" type="image/png">
+  <script src="js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -39,6 +40,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg>
           Inbox <span class="count" id="inboxCount" hidden></span>
         </button>
+        <button data-view="chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg>
+          Chat <span class="count" id="chatCount" hidden></span>
+        </button>
       </nav>
     </div>
     <div>
@@ -70,6 +75,7 @@
         <p id="viewSub">A quick look at the whole school.</p>
       </div>
       <div class="spacer"></div>
+      <button class="theme-toggle" type="button"></button>
       <label class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <span class="sr-only">Search students</span>
@@ -164,8 +170,16 @@
         </div>
       </div>
       <div class="card panel">
-        <div class="panel-head"><h3>Contact messages</h3></div>
+        <div class="panel-head"><h3>Messages to the admin</h3><small id="mailState">Your reply is emailed to the sender</small></div>
         <div id="messageList"></div>
+      </div>
+    </section>
+
+    <!-- Public chat -->
+    <section class="view" id="view-chat">
+      <div class="card panel">
+        <div class="panel-head"><h3>Community chat</h3><small>Everyone can see these messages and your replies</small></div>
+        <div id="chatAdminList"></div>
       </div>
     </section>
   </main>

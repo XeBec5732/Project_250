@@ -68,6 +68,18 @@ CREATE TABLE IF NOT EXISTS messages (
 	email      TEXT NOT NULL,
 	subject    TEXT NOT NULL DEFAULT '',
 	message    TEXT NOT NULL,
+	reply      TEXT NOT NULL DEFAULT '',  -- the admin's answer, also sent to the email
+	replied_at TEXT NOT NULL DEFAULT '',
+	created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- public chat on the home page (everyone can read it, the admin can reply)
+CREATE TABLE IF NOT EXISTS chat (
+	id         INTEGER PRIMARY KEY AUTOINCREMENT,
+	name       TEXT NOT NULL,
+	message    TEXT NOT NULL,
+	reply      TEXT NOT NULL DEFAULT '',
+	replied_at TEXT NOT NULL DEFAULT '',
 	created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

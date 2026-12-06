@@ -61,6 +61,7 @@ const VIEWS = {
   students: ["Students", "Every student from Class 3 to Class 10. Click a row to open the profile."],
   notices: ["Notices", "Post news for the home page notice board."],
   inbox: ["Inbox", "Admission enquiries and messages from the website."],
+  chat: ["Chat", "The public chat on the home page. Reply or remove messages."],
 };
 function setView(name) {
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
@@ -72,6 +73,7 @@ function setView(name) {
   if (name === "students") loadStudents();
   if (name === "notices") loadNotices();
   if (name === "inbox") loadInbox();
+  if (name === "chat") loadChatAdmin();
 }
 document.querySelectorAll("#sideNav button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
 $("#menuBtn").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
@@ -126,6 +128,10 @@ async function loadOverview() {
     const unread = d.admissions + d.messages;
     $("#inboxCount").hidden = unread === 0;
     $("#inboxCount").textContent = unread;
+    $("#chatCount").hidden = !d.chat;
+    $("#chatCount").textContent = d.chat;
+    $("#mailState").textContent = d.mail_on ? "Your reply is emailed to the sender"
+      : "Email is off: replies are saved only (add SMTP settings to .env)";
   } catch (err) { handleError(err); }
 }
 
@@ -436,6 +442,62 @@ async function loadInbox() {
       <div class="msg">
         <header><b>${esc(m.name)} · ${esc(m.subject) || "No subject"}</b><small>${esc(m.email)} · ${esc(m.created_at)}</small></header>
         <p>${esc(m.message)}</p>
+        ${m.reply ? `<div class="msg-reply"><small>You replied · ${esc(m.replied_at)}</small><p>${esc(m.reply)}</p></div>` : ""}
+        <form class="reply-form" data-reply-msg="${m.id}">
+          <textarea name="reply" rows="2" placeholder="${m.reply ? "Send another reply…" : "Write a reply. It goes to " + esc(m.email)}" required></textarea>
+          <button class="btn btn-navy btn-sm" type="submit">${m.reply ? "Reply again" : "Send reply"}</button>
+        </form>
       </div>`).join("") : `<p class="empty">No messages yet.</p>`;
   } catch (err) { handleError(err); }
 }
+
+$("#messageList").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    const r = await api(`/messages/${form.dataset.replyMsg}/reply`, { method: "POST", body: { reply: form.reply.value.trim() } });
+    toast(r.message, r.emailed);
+    loadInbox();
+    loadOverview();
+  } catch (err) { handleError(err); }
+  finally { button.disabled = false; }
+});
+
+// ---------- Public chat ----------
+async function loadChatAdmin() {
+  try {
+    const list = (await api("/chat")).reverse();
+    $("#chatAdminList").innerHTML = list.length ? list.map((m) => `
+      <div class="msg">
+        <header><b>${esc(m.name)}</b><small>${esc(m.created_at)}</small></header>
+        <p>${esc(m.message)}</p>
+        ${m.reply ? `<div class="msg-reply"><small>Your public reply · ${esc(m.replied_at)}</small><p>${esc(m.reply)}</p></div>` : ""}
+        <form class="reply-form" data-chat="${m.id}">
+          <textarea name="reply" rows="2" placeholder="Reply for everyone to see…">${esc(m.reply)}</textarea>
+          <button class="btn btn-navy btn-sm" type="submit">${m.reply ? "Update reply" : "Reply"}</button>
+          <button class="btn btn-danger btn-sm" type="button" data-del-chat="${m.id}">Delete</button>
+        </form>
+      </div>`).join("") : `<p class="empty">No chat messages yet.</p>`;
+  } catch (err) { handleError(err); }
+}
+$("#chatAdminList").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api(`/chat/${e.target.dataset.chat}/reply`, { method: "POST", body: { reply: e.target.reply.value.trim() } });
+    toast("Reply posted in the chat");
+    loadChatAdmin();
+    loadOverview();
+  } catch (err) { handleError(err); }
+});
+$("#chatAdminList").addEventListener("click", async (e) => {
+  const id = e.target.dataset.delChat;
+  if (!id || !confirm("Delete this chat message for everyone?")) return;
+  try {
+    await api(`/chat/${id}`, { method: "DELETE" });
+    toast("Message deleted");
+    loadChatAdmin();
+    loadOverview();
+  } catch (err) { handleError(err); }
+});

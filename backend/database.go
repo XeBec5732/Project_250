@@ -57,11 +57,17 @@ func runSQLFile(conn *sql.DB, file string) {
 // upgradeDatabase adds columns that are new since the database file was first made,
 // so an old school.db keeps working without deleting it.
 func upgradeDatabase(conn *sql.DB) {
+	addColumn(conn, "students", "password", "TEXT NOT NULL DEFAULT ''")
+	addColumn(conn, "messages", "reply", "TEXT NOT NULL DEFAULT ''")
+	addColumn(conn, "messages", "replied_at", "TEXT NOT NULL DEFAULT ''")
+}
+
+func addColumn(conn *sql.DB, table, column, def string) {
 	var found int
-	conn.QueryRow("SELECT COUNT(*) FROM pragma_table_info('students') WHERE name = 'password'").Scan(&found)
+	conn.QueryRow("SELECT COUNT(*) FROM pragma_table_info(?) WHERE name = ?", table, column).Scan(&found)
 	if found == 0 {
-		log.Println("Adding the student password column")
-		if _, err := conn.Exec("ALTER TABLE students ADD COLUMN password TEXT NOT NULL DEFAULT ''"); err != nil {
+		log.Printf("Adding the %s.%s column", table, column)
+		if _, err := conn.Exec("ALTER TABLE " + table + " ADD COLUMN " + column + " " + def); err != nil {
 			log.Fatal(err)
 		}
 	}

@@ -207,6 +207,96 @@ function hookForm(form, path, toBody) {
 hookForm($("#admissionForm"), "/admissions", (f) => ({ ...Object.fromEntries(f), class: Number(f.get("class")) }));
 hookForm($("#contactForm"), "/messages", (f) => Object.fromEntries(f));
 
+// ---------- Community chat (public; the admin can reply) ----------
+const chatList = $("#chatList");
+let chatAdmin = false;
+let chatLast = "";
+const myChat = new Set(JSON.parse(localStorage.getItem("sjhs-chat-mine") || "[]"));
+
+function chatTime(utc) {
+  const d = new Date(utc.replace(" ", "T") + "Z");
+  if (isNaN(d)) return utc;
+  const today = new Date().toDateString() === d.toDateString();
+  return today ? d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+}
+
+function chatItem(m) {
+  const reply = m.reply ? `
+    <div class="chat-reply"><b>School office replied · ${esc(chatTime(m.replied_at))}</b><p>${esc(m.reply)}</p></div>` : "";
+  const admin = chatAdmin ? `
+    <form class="chat-admin" data-id="${m.id}">
+      <input name="reply" maxlength="1000" placeholder="${m.reply ? "Change the reply…" : "Reply as admin…"}" value="${esc(m.reply)}">
+      <button class="btn btn-maroon" type="submit">Reply</button>
+      <button class="btn btn-ghost" type="button" data-del="${m.id}">Delete</button>
+    </form>` : "";
+  return `<div class="chat-msg ${myChat.has(m.id) ? "mine" : ""}">
+    <div class="chat-bubble"><b>${esc(m.name)}</b><time>${esc(chatTime(m.created_at))}</time><p>${esc(m.message)}</p></div>
+    ${reply}${admin}
+  </div>`;
+}
+
+async function loadChat(force = false) {
+  // don't redraw while the admin is typing a reply
+  if (!force && chatList.contains(document.activeElement)) return;
+  try {
+    const list = await api("/chat");
+    const key = JSON.stringify(list);
+    if (key === chatLast && !force) return;
+    chatLast = key;
+    const atBottom = chatList.scrollHeight - chatList.scrollTop - chatList.clientHeight < 60;
+    chatList.innerHTML = list.length ? list.map(chatItem).join("")
+      : `<p class="chat-empty">No messages yet. Say hello! 👋</p>`;
+    if (atBottom || force) chatList.scrollTop = chatList.scrollHeight;
+  } catch {
+    if (!chatLast) chatList.innerHTML = `<p class="chat-empty">Chat is not available right now.</p>`;
+  }
+}
+
+$("#chatName").value = localStorage.getItem("sjhs-chat-name") || "";
+$("#chatForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const status = $(".chat-status");
+  const button = e.target.querySelector("button");
+  const name = $("#chatName").value.trim();
+  button.disabled = true;
+  try {
+    const { id } = await api("/chat", { method: "POST", body: { name, message: $("#chatText").value.trim() } });
+    myChat.add(id);
+    localStorage.setItem("sjhs-chat-mine", JSON.stringify([...myChat].slice(-200)));
+    localStorage.setItem("sjhs-chat-name", name);
+    $("#chatText").value = "";
+    status.textContent = "";
+    await loadChat(true);
+  } catch (err) {
+    setStatus(status, err.message, false);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// admin tools under each message (only shown when the admin is logged in)
+chatList.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    await api(`/chat/${e.target.dataset.id}/reply`, { method: "POST", body: { reply: e.target.reply.value.trim() } });
+    document.activeElement.blur();
+    loadChat(true);
+  } catch (err) { setStatus($(".chat-status"), err.message, false); }
+});
+chatList.addEventListener("click", async (e) => {
+  const id = e.target.dataset.del;
+  if (!id || !confirm("Delete this message for everyone?")) return;
+  try { await api(`/chat/${id}`, { method: "DELETE" }); loadChat(true); }
+  catch (err) { setStatus($(".chat-status"), err.message, false); }
+});
+
+api("/me").then(() => {
+  chatAdmin = true;
+  $("#chatInfo").textContent = "You are the admin: reply or delete under each message";
+}).catch(() => {}).finally(() => loadChat(true));
+setInterval(() => { if (!document.hidden) loadChat(); }, 8000);
+
 // ---------- Visitor counter ----------
 api("/visitors", { method: "POST" }).then(({ visitors }) => {
   $("#visitorCount").innerHTML = String(visitors).padStart(6, "0").split("")

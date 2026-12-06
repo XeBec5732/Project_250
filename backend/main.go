@@ -32,6 +32,8 @@ func main() {
 	mux.HandleFunc("POST /api/admissions", addAdmission)
 	mux.HandleFunc("POST /api/messages", addMessage)
 	mux.HandleFunc("GET /api/results/{roll}", publicResult)
+	mux.HandleFunc("GET /api/chat", listChat)
+	mux.HandleFunc("POST /api/chat", addChat)
 
 	// login
 	mux.HandleFunc("POST /api/login", login)
@@ -54,6 +56,9 @@ func main() {
 	mux.HandleFunc("DELETE /api/students/{roll}", adminOnly(deleteStudent))
 	mux.HandleFunc("PUT /api/students/{roll}/marks", adminOnly(saveMarks))
 	mux.HandleFunc("GET /api/inbox", adminOnly(inbox))
+	mux.HandleFunc("POST /api/messages/{id}/reply", adminOnly(replyMessage))
+	mux.HandleFunc("POST /api/chat/{id}/reply", adminOnly(replyChat))
+	mux.HandleFunc("DELETE /api/chat/{id}", adminOnly(deleteChat))
 	mux.HandleFunc("POST /api/notices", adminOnly(addNotice))
 	mux.HandleFunc("DELETE /api/notices/{id}", adminOnly(deleteNotice))
 
