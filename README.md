@@ -52,6 +52,10 @@ With Docker instead: `docker compose up --build`, then open http://localhost:808
   **Admission** (steps, dates and an enquiry form), **Notice** board (with category filter) and **Contact** (form)
 - **Check result:** type a roll number (for example `090103`) to see the marksheets of previous exams
 - **Visitor counter** in the footer (each browser is counted once a day)
+- **Community chat:** anyone can post a message that everyone can read, and the admin replies under it
+  (from the dashboard, or right on the home page while logged in as admin)
+- **Message the admin:** a private message with your email. When the admin replies, the reply is emailed to you
+- **Dark theme** on every page (button at the top of the home page, saved in the browser)
 
 **Student portal** (`login.html` → `student.html`)
 - Every student logs in with their roll number. The first password is the roll number too
@@ -66,6 +70,22 @@ With Docker instead: `docker compose up --build`, then open http://localhost:808
   and the marksheet, grade, GPA and class position of each previous exam
 - Add, edit and delete students, edit marks (grades update while you type), print a marksheet
 - Post and delete notices, and read admission enquiries and contact messages sent from the home page
+- Reply to contact messages (the reply is emailed to the sender), and reply to or delete chat messages
+
+## Email replies (optional)
+
+Replies to "Message the admin" are sent by email through any SMTP server. Add these to `.env`
+(see `.env.example`). For Gmail, turn on 2-step verification and make an **app password**:
+
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=yourname@gmail.com
+SMTP_PASSWORD=your-app-password
+SMTP_FROM=yourname@gmail.com
+```
+
+Without these, replies are still saved and shown in the dashboard, they just aren't emailed.
 
 ## Demo data
 
@@ -124,6 +144,7 @@ frontend/               the website
   css/dashboard.css     extra styles for the dashboard
   css/student.css       extra styles for the student portal
   js/common.js          shared code: API calls, grades, marksheet, popups
+  js/theme.js           light / dark theme button (every page)
   js/home.js            home page
   js/dashboard.js       management system
   js/student.js         student portal
@@ -136,6 +157,8 @@ backend/                the Go server
   auth.go               admin login (hashed password + session cookie)
   student_auth.go       student login, student portal data, change password
   helpers.go            JSON helpers, .env reader, grade table
+  chat.go               public chat and admin replies
+  mail.go               sends reply emails (SMTP)
 database/
   schema.sql            all the tables
   seed.sql              demo data: 80 students, marks, teachers, notices
@@ -151,7 +174,8 @@ database/
 | `teachers` | name, designation, subject, qualification |
 | `notices` | title, details, category, date, important or not |
 | `admissions` | admission enquiries from the home page |
-| `messages` | contact form messages |
+| `messages` | contact form messages and the admin's reply |
+| `chat` | public chat messages on the home page and the admin's reply |
 | `sessions` | logged-in admins |
 | `student_sessions` | logged-in students |
 | `settings` | visitor count and the admin password hash |
@@ -165,6 +189,7 @@ database/
 | GET | `/api/teachers`, `/api/notices` | anyone |
 | GET | `/api/results/{roll}` | anyone (marks only, no private details) |
 | POST | `/api/admissions`, `/api/messages` | anyone |
+| GET / POST | `/api/chat` | anyone (read the chat, post a message) |
 | POST | `/api/login`, `/api/logout` · GET `/api/me` | anyone |
 | POST | `/api/student/login`, `/api/student/logout` | anyone |
 | GET | `/api/student/me` | logged-in student (only their own data) |
@@ -174,6 +199,8 @@ database/
 | GET / PUT / DELETE | `/api/students/{roll}` | admin |
 | PUT | `/api/students/{roll}/marks` | admin |
 | POST / DELETE | `/api/notices`, `/api/notices/{id}` | admin |
+| POST | `/api/messages/{id}/reply` | admin (saves the reply and emails it) |
+| POST / DELETE | `/api/chat/{id}/reply`, `/api/chat/{id}` | admin |
 
 **Passwords** are never saved as plain text: the server saves a salted PBKDF2-SHA256 hash.
 After login the browser gets a random session token in a cookie (8 hours).
