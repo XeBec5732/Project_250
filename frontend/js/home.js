@@ -1,10 +1,15 @@
-// Home page: notices, teachers, stats, result checker, forms and the visitor counter.
+// Home page: notices, teachers, stats, result checker, gallery, forms and the visitor counter.
 
 const $ = (sel) => document.querySelector(sel);
 
-// ---------- Header: solid background after scrolling, mobile menu ----------
-const header = $(".site-header");
-const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 40);
+// ---------- "Back to top" button and the mobile menu ----------
+const toTop = document.createElement("a");
+toTop.href = "#top";
+toTop.className = "to-top";
+toTop.setAttribute("aria-label", "Back to top");
+toTop.innerHTML = "&#9650;";
+document.body.appendChild(toTop);
+const onScroll = () => toTop.classList.toggle("show", window.scrollY > 600);
 window.addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
@@ -25,20 +30,6 @@ const navObserver = new IntersectionObserver((entries) => {
   });
 }, { rootMargin: "-45% 0px -50% 0px" });
 sections.forEach((s) => navObserver.observe(s));
-
-// ---------- Fade sections in while scrolling ----------
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("in");
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12 });
-function watchReveal(root = document) {
-  root.querySelectorAll(".reveal:not(.in)").forEach((el) => revealObserver.observe(el));
-}
-watchReveal();
 
 $("#year").textContent = new Date().getFullYear();
 $("#yearsOld").textContent = new Date().getFullYear() - 1940;
@@ -66,15 +57,14 @@ api("/overview").then((data) => {
 
 // ---------- Teachers ----------
 api("/teachers").then((teachers) => {
-  $("#teacherGrid").innerHTML = teachers.map((t, i) => `
-    <article class="card teacher reveal d${i % 4}">
+  $("#teacherGrid").innerHTML = teachers.map((t) => `
+    <article class="teacher">
       ${avatar(t.name)}
       <h3>${esc(t.name)}</h3>
       <div class="role">${esc(t.designation)}</div>
       <span class="subject">${esc(t.subject)}</span>
       <p class="qual">${esc(t.qualification)}</p>
     </article>`).join("");
-  watchReveal($("#teacherGrid"));
 }).catch((e) => { $("#teacherGrid").innerHTML = `<p class="loading">${esc(e.message)}</p>`; });
 
 // ---------- Notices ----------
@@ -86,7 +76,7 @@ function dateTile(iso) {
 function renderNotices(category) {
   const list = notices.filter((n) => category === "All" || n.category === category);
   $("#noticeList").innerHTML = list.length ? list.map((n) => `
-    <article class="card notice ${n.important ? "important" : ""}">
+    <article class="notice ${n.important ? "important" : ""}">
       <div class="date-tile">${dateTile(n.posted_on)}</div>
       <div>
         <div class="tags">
@@ -106,6 +96,10 @@ api("/notices").then((data) => {
       <div class="date">${dateTile(n.posted_on)}</div>
       <div><strong>${esc(n.title)}</strong><small>${esc(n.category)} · ${formatDate(n.posted_on)}</small></div>
     </a></li>`).join("");
+  if (data.length) {
+    $("#tickerText").innerHTML = data.slice(0, 6).map((n) =>
+      `<a href="#notice">${esc(n.title)}</a>`).join(`<span class="sep">&#9679;</span>`);
+  }
 }).catch((e) => {
   $("#noticeList").innerHTML = `<p class="loading">${esc(e.message)}. Is the Go server running?</p>`;
   $("#heroNotices").innerHTML = `<li><small>Start the Go server to see notices.</small></li>`;
@@ -113,7 +107,7 @@ api("/notices").then((data) => {
 $("#noticeFilters").addEventListener("click", (e) => {
   const btn = e.target.closest(".filter");
   if (!btn) return;
-  document.querySelectorAll(".filter").forEach((b) => b.classList.toggle("active", b === btn));
+  $("#noticeFilters").querySelectorAll(".filter").forEach((b) => b.classList.toggle("active", b === btn));
   renderNotices(btn.dataset.cat);
 });
 
@@ -158,6 +152,39 @@ $("#rollForm").addEventListener("submit", (e) => {
 });
 document.querySelectorAll(".try-rolls button").forEach((b) =>
   b.addEventListener("click", () => { $("#rollInput").value = b.textContent; showResult(b.textContent); }));
+
+// ---------- Gallery: filter buttons and a simple photo viewer ----------
+const photos = [...document.querySelectorAll("#galleryGrid figure")];
+$("#galleryFilters").addEventListener("click", (e) => {
+  const btn = e.target.closest(".filter");
+  if (!btn) return;
+  $("#galleryFilters").querySelectorAll(".filter").forEach((b) => b.classList.toggle("active", b === btn));
+  photos.forEach((f) => { f.hidden = btn.dataset.cat !== "all" && f.dataset.cat !== btn.dataset.cat; });
+});
+
+const photoModal = $("#photoModal");
+let photoIndex = 0;
+function showPhoto(i) {
+  const visible = photos.filter((f) => !f.hidden);
+  photoIndex = (i + visible.length) % visible.length;
+  const fig = visible[photoIndex];
+  const img = fig.querySelector("img");
+  $("#photoImg").src = fig.querySelector("a").href;
+  $("#photoImg").alt = img.alt;
+  $("#photoCaption").innerHTML = fig.querySelector("figcaption").innerHTML;
+}
+photos.forEach((fig) => fig.querySelector("a").addEventListener("click", (e) => {
+  e.preventDefault();
+  showPhoto(photos.filter((f) => !f.hidden).indexOf(fig));
+  openModal(photoModal);
+}));
+$("#photoPrev").addEventListener("click", () => showPhoto(photoIndex - 1));
+$("#photoNext").addEventListener("click", () => showPhoto(photoIndex + 1));
+document.addEventListener("keydown", (e) => {
+  if (!photoModal.classList.contains("open")) return;
+  if (e.key === "ArrowLeft") showPhoto(photoIndex - 1);
+  if (e.key === "ArrowRight") showPhoto(photoIndex + 1);
+});
 
 // ---------- Forms ----------
 function hookForm(form, path, toBody) {

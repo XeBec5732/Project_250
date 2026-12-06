@@ -107,6 +107,7 @@ Class position is ranked by GPA, then by total marks.
 - `frontend/images/school.jpg`: the school photo behind the home page, the About section and the login page
 - `frontend/images/logo.jpg`: the school logo in the header and footer
 - `frontend/images/favicon.png`: the small logo in the browser tab
+- `frontend/images/gallery/`: photos for the home page gallery. These are sample pictures for now; to use real photos, save them here with the same file names (or change the names and captions in the Gallery part of `frontend/index.html`)
 
 To change a picture, replace the file and keep the same name.
 
@@ -118,14 +119,15 @@ frontend/               the website
   login.html            login page (student tab and teacher tab)
   student.html          student portal
   dashboard.html        Student Management System
-  css/style.css         colours, fonts and layout for all pages
+  css/home.css          classic look of the home page (index.html)
+  css/style.css         colours, fonts and layout for the login, dashboard and student pages
   css/dashboard.css     extra styles for the dashboard
   css/student.css       extra styles for the student portal
   js/common.js          shared code: API calls, grades, marksheet, popups
   js/home.js            home page
   js/dashboard.js       management system
   js/student.js         student portal
-  images/               school logo and photo
+  images/               school logo and photo, gallery/ photos
 backend/                the Go server
   main.go               starts the server and lists every route
   database.go           opens SQLite and runs the .sql files
