@@ -52,7 +52,7 @@ With Docker instead: `docker compose up --build`, then open http://localhost:808
   **Admission** (steps, dates and an enquiry form), **Notice** board (with category filter) and **Contact** (form)
 - **Check result:** type a roll number (for example `090103`) to see the marksheets of previous exams
 - **Visitor counter** in the footer (each browser is counted once a day)
-- **Community chat:** anyone can post a message that everyone can read, and the admin replies under it
+- **Community chat:** anyone can post a message that everyone can read, and the admin replies under it. Messages with rude words are blocked (see below)
   (from the dashboard, or right on the home page while logged in as admin)
 - **Message the admin:** a private message with your email. When the admin replies, the reply is emailed to you
 - **Dark theme** on every page (button at the top of the home page, saved in the browser)
@@ -124,6 +124,16 @@ The roll number is **class code + section code + roll in the section**:
 GPA is the average of the subject points. One F in any subject makes the GPA 0.00.
 Class position is ranked by GPA, then by total marks.
 
+## Blocked words in the chat
+
+A chat message (or name) that uses any of these words is not posted, and the sender sees "Your message was not sent because it uses a word that is not allowed". Whole words only, any letter case, so "war" is blocked but "award" and "forward" are fine.
+
+- **English:** war, wars, fat, fatty, fatso, pig, pigs, piggy, stupid, stupids, idiot, idiots, fool, fools, dumb, moron, rascal, rascals, raskle, raskel, rascle, donkey, ugly, loser, shut up, shutup, hate, kill
+- **Bangla in English letters:** bolod, bolad, boldo, gadha, gaadha, gadhar, pagol, paagol, chagol, chagal, shuor, shuyor, shuwor, suor, kutta, kuttar, haramjada, haramzada, haramjadi, beyadob, beadob, fokinni, fokir
+- **Bangla:** বলদ, গাধা, পাগল, ছাগল, শুয়োর, শুওর, কুত্তা, হারামজাদা, হারামজাদি, বেয়াদব, মোটা, যুদ্ধ
+
+To add or remove a word, edit the list in `backend/badwords.go`.
+
 ## Pictures
 
 - `frontend/images/school.jpg`: the school photo behind the home page, the About section and the login page
@@ -161,6 +171,7 @@ backend/                the Go server
   student_auth.go       student login, student portal data, change password
   helpers.go            JSON helpers, .env reader, grade table
   chat.go               public chat and admin replies
+  badwords.go           words that are blocked in the chat
   mail.go               sends reply emails (SMTP)
   routine.go            weekly class routine for each class and section
 database/

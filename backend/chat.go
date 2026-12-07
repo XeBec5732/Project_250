@@ -76,6 +76,10 @@ func addChat(w http.ResponseWriter, r *http.Request) {
 		sendError(w, 400, "Name can be 40 letters and the message 500 letters at most")
 		return
 	}
+	if hasBlockedWord(f.Name) || hasBlockedWord(f.Message) {
+		sendError(w, 400, "Your message was not sent because it uses a word that is not allowed. Please be kind.")
+		return
+	}
 	if tooFast(r) {
 		sendError(w, 429, "Please wait a few seconds before sending again")
 		return
